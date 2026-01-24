@@ -1,16 +1,14 @@
 package egovframework.domain.announce.entity;
 
+import egovframework.global.entity.BaseEntity;
 import jakarta.persistence.*;
-import jakarta.validation.constraints.Null;
 import lombok.Getter;
-import lombok.RequiredArgsConstructor;
-import org.hibernate.annotations.Generated;
-import org.springframework.boot.autoconfigure.web.WebProperties;
+import lombok.NoArgsConstructor;
 
 @Entity
 @Getter
-@RequiredArgsConstructor
-public class Announce {
+@NoArgsConstructor
+public class Announce extends BaseEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

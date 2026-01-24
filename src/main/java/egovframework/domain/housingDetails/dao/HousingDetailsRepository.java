@@ -1,0 +1,9 @@
+package egovframework.domain.housingDetails.dao;
+
+import egovframework.domain.housingDetails.entity.HousingDetails;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+
+@Repository
+public interface HousingDetailsRepository extends JpaRepository<HousingDetails, Integer> {
+}
