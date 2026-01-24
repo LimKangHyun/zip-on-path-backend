@@ -1,6 +1,7 @@
 package egovframework.domain.housing.entity;
 
 import egovframework.domain.housing.api.HousingAddrDto;
+import egovframework.domain.housing.api.HousingInfoDto;
 import egovframework.global.entity.BaseEntity;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -44,6 +45,21 @@ public class Housing extends BaseEntity {
                 .builder()
                 .id(this.id)
                 .road_addr(this.roadAddr)
+                .build();
+    }
+
+    public HousingInfoDto toHousingInfoDto() {
+        return HousingInfoDto
+                .builder()
+                .id(this.id)
+                .name(this.name)
+                .roadAddr(this.roadAddr)
+                .firstDeposit(this.firstDeposit)
+                .secondDeposit(this.secondDeposit)
+                .thirdDeposit(this.thirdDeposit)
+                .firstFee(this.firstFee)
+                .secondFee(this.secondFee)
+                .thirdFee(this.thirdFee)
                 .build();
     }
 }

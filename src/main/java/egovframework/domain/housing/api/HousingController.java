@@ -5,6 +5,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -18,9 +19,16 @@ public class HousingController {
     private final HousingService housingService;
 
     @GetMapping("/location")
-    public ResponseEntity<List<HousingAddrDto>> getHousingLocationList() {
+    public ResponseEntity<List<HousingAddrDto>> getHousingLocationList(){
         return ResponseEntity
                 .ok()
                 .body(housingService.getHouingLocatoinList());
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<HousingInfoDto> getHouseInfo(@PathVariable Integer id){
+        return ResponseEntity
+                .ok()
+                .body(housingService.getHousingInfo(id));
     }
 }
