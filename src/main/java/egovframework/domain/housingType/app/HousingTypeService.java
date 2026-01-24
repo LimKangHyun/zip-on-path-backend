@@ -1,4 +1,4 @@
-package egovframework.domain.announce.app;
+package egovframework.domain.housingType.app;
 
 import org.springframework.stereotype.Service;
 

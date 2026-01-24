@@ -1,4 +1,4 @@
-package egovframework.domain.announce.api;
+package egovframework.domain.housingType.api;
 
 import org.springframework.stereotype.Controller;
 

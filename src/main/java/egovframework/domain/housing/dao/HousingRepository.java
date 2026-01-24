@@ -1,6 +1,6 @@
-package egovframework.domain.announce.dao;
+package egovframework.domain.housing.dao;
 
-import egovframework.domain.announce.entity.Housing;
+import egovframework.domain.housing.entity.Housing;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
