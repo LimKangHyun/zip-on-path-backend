@@ -1,10 +1,8 @@
 package egovframework.domain.housing.entity;
 
+import egovframework.domain.housing.api.HousingAddrDto;
 import egovframework.global.entity.BaseEntity;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
+import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
@@ -16,4 +14,36 @@ public class Housing extends BaseEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
+
+    @Column(name="name")
+    private String name;
+
+    @Column(name="road_addr")
+    private String roadAddr;
+
+    @Column(name="first_deposit")
+    private Long firstDeposit;
+
+    @Column(name="second_deposit")
+    private Long secondDeposit;
+
+    @Column(name="third_deposit")
+    private Long thirdDeposit;
+
+    @Column(name="first_fee")
+    private Long firstFee;
+
+    @Column(name="second_fee")
+    private Long secondFee;
+
+    @Column(name="third_fee")
+    private Long thirdFee;
+
+    public HousingAddrDto toHousingAddrDto() {
+        return HousingAddrDto
+                .builder()
+                .id(this.id)
+                .road_addr(this.roadAddr)
+                .build();
+    }
 }

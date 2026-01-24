@@ -1,7 +1,26 @@
 package egovframework.domain.housing.api;
 
-import org.springframework.stereotype.Controller;
+import egovframework.domain.housing.app.HousingService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
-@Controller
+import java.util.List;
+
+@RestController
+@RequestMapping("/housing")
+@RequiredArgsConstructor
 public class HousingController {
+
+    private final HousingService housingService;
+
+    @GetMapping("/location")
+    public ResponseEntity<List<HousingAddrDto>> getHousingLocationList() {
+        return ResponseEntity
+                .ok()
+                .body(housingService.getHouingLocatoinList());
+    }
 }
