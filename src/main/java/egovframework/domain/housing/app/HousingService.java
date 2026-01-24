@@ -18,7 +18,7 @@ public class HousingService {
     private final HousingRepository housingRepository;
 
     @Transactional(readOnly = true)
-    public List<HousingAddrDto> getHouingLocatoinList(){
+    public List<HousingAddrDto> getHousingLocationList(){
         return housingRepository
                 .findAll()
                 .stream()
@@ -42,11 +42,12 @@ public class HousingService {
         return housing.updateHousing(housingUpdateDto).toHousingInfoDto();
     }
 
+    @Transactional
     public void deleteHousing(Integer id) {
         Housing deletedHousing = housingRepository
                 .findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("해당 id의 임대주택이 존재하지 않습니다."));
 
-        housingRepository.deleteById(id);
+        housingRepository.delete(deletedHousing);
     }
 }

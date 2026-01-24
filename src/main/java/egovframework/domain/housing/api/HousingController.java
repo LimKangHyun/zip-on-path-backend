@@ -2,7 +2,6 @@ package egovframework.domain.housing.api;
 
 import egovframework.domain.housing.app.HousingService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -19,18 +18,18 @@ public class HousingController {
     public ResponseEntity<List<HousingAddrDto>> getHousingLocationList(){
         return ResponseEntity
                 .ok()
-                .body(housingService.getHouingLocatoinList());
+                .body(housingService.getHousingLocationList());
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<HousingInfoDto> getHouseInfo(@PathVariable Integer id){
+    public ResponseEntity<HousingInfoDto> getHousing(@PathVariable Integer id){
         return ResponseEntity
                 .ok()
                 .body(housingService.getHousingInfo(id));
     }
 
-    @PutMapping("/")
-    public ResponseEntity<HousingInfoDto> putHouseInfo(@RequestBody HousingUpdateDto housingUpdateDto){
+    @PutMapping
+    public ResponseEntity<HousingInfoDto> putHousing(@RequestBody HousingUpdateDto housingUpdateDto){
         return ResponseEntity
                 .ok()
                 .body(housingService.updateHouseInfo(housingUpdateDto));
