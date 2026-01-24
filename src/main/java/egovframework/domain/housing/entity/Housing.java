@@ -2,6 +2,7 @@ package egovframework.domain.housing.entity;
 
 import egovframework.domain.housing.api.HousingAddrDto;
 import egovframework.domain.housing.api.HousingInfoDto;
+import egovframework.domain.housing.api.HousingUpdateDto;
 import egovframework.global.entity.BaseEntity;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -61,5 +62,25 @@ public class Housing extends BaseEntity {
                 .secondFee(this.secondFee)
                 .thirdFee(this.thirdFee)
                 .build();
+    }
+
+    public Housing updateHousing(HousingUpdateDto housingUpdateDto) {
+        if(housingUpdateDto.getName() != null)
+            this.name =  housingUpdateDto.getName();
+        if(housingUpdateDto.getRoadAddr() != null)
+            this.roadAddr = housingUpdateDto.getRoadAddr();
+        if(housingUpdateDto.getFirstDeposit() != null)
+            this.firstDeposit = housingUpdateDto.getFirstDeposit();
+        if(housingUpdateDto.getSecondDeposit() != null)
+            this.secondDeposit = housingUpdateDto.getSecondDeposit();
+        if(housingUpdateDto.getThirdDeposit() != null)
+            this.thirdDeposit = housingUpdateDto.getThirdDeposit();
+        if(housingUpdateDto.getFirstFee() != null)
+            this.firstFee = housingUpdateDto.getFirstFee();
+        if(housingUpdateDto.getSecondFee() != null)
+            this.secondFee = housingUpdateDto.getSecondFee();
+        if(housingUpdateDto.getThirdFee() != null)
+            this.thirdFee = housingUpdateDto.getThirdFee();
+        return this;
     }
 }

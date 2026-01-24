@@ -2,9 +2,10 @@ package egovframework.domain.housing.app;
 
 import egovframework.domain.housing.api.HousingAddrDto;
 import egovframework.domain.housing.api.HousingInfoDto;
+import egovframework.domain.housing.api.HousingUpdateDto;
 import egovframework.domain.housing.dao.HousingRepository;
+import egovframework.domain.housing.entity.Housing;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -31,5 +32,13 @@ public class HousingService {
                 .findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("해당 id의 임대주택이 존재하지 않습니다."))
                 .toHousingInfoDto();// orElseThrow?로 에러발생시키고 GlobalExceptionHandler로 에러 처리하기, 모르면 동료들한테 물어보기
+    }
+
+    @Transactional
+    public HousingInfoDto updateHouseInfo(HousingUpdateDto housingUpdateDto) {
+        Housing housing = housingRepository
+                .findById(housingUpdateDto.getId())
+                .orElseThrow(() -> new IllegalArgumentException("해당 id의 임대주택이 존재하지 않습니다."));
+        return housing.updateHousing(housingUpdateDto).toHousingInfoDto();
     }
 }
