@@ -6,6 +6,9 @@ spring:
     # 동일한 Bean이 여러 개 존재할 경우 덮어쓰기를 허용
     allow-bean-definition-overriding: true
 
+  config:
+    import: optional:file:.env[.properties]
+
   security:
     user:
       name: ${ADMIN_USERNAME}      # 기본 로그인 계정
@@ -21,7 +24,7 @@ spring:
           format_sql: true
 
   datasource:
-    url: jdbc:postgresql://localhost:5432/${DATABASE_NAME}
+    url: ${DATABASE_URL}
     username: ${SQL_USERNAME}
     password: ${SQL_PASSWORD}
     driver-class-name: org.postgresql.Driver
