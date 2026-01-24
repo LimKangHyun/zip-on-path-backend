@@ -41,4 +41,12 @@ public class HousingService {
                 .orElseThrow(() -> new IllegalArgumentException("해당 id의 임대주택이 존재하지 않습니다."));
         return housing.updateHousing(housingUpdateDto).toHousingInfoDto();
     }
+
+    public void deleteHousing(Integer id) {
+        Housing deletedHousing = housingRepository
+                .findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("해당 id의 임대주택이 존재하지 않습니다."));
+
+        housingRepository.deleteById(id);
+    }
 }

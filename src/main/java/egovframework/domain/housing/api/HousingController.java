@@ -35,4 +35,12 @@ public class HousingController {
                 .ok()
                 .body(housingService.updateHouseInfo(housingUpdateDto));
     }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteHousing(@PathVariable Integer id){
+        housingService.deleteHousing(id);
+        return ResponseEntity
+                .noContent()
+                .build();
+    }
 }
