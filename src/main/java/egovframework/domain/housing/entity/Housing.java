@@ -5,12 +5,13 @@ import egovframework.domain.housing.api.HousingInfoDto;
 import egovframework.domain.housing.api.HousingUpdateDto;
 import egovframework.global.entity.BaseEntity;
 import jakarta.persistence.*;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
 @Entity
 @Getter
-@NoArgsConstructor
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+@AllArgsConstructor(access = AccessLevel.PRIVATE)
+@Builder
 public class Housing extends BaseEntity {
 
     @Id
