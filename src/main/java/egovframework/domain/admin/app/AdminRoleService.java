@@ -17,7 +17,7 @@ public class AdminRoleService {
 
     private Role extractRole(UserDetails userDetails) {
         if (userDetails == null) {
-            return Role.ANONYMOUS;
+            return Role.USER;
         }
 
         boolean isAdmin = userDetails.getAuthorities().stream()

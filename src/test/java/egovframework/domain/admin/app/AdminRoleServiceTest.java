@@ -38,9 +38,9 @@ class AdminRoleServiceTest {
     }
 
     @Test
-    @DisplayName("UserDetails가 null일 경우, ANONYMOUS 역할을 반환")
+    @DisplayName("UserDetails가 null일 경우, USER 역할을 반환")
     void testGetCurrentRole_Anonymous() {
         UserRoleResponse response = adminRoleService.getCurrentRole(null);
-        assertEquals(Role.ANONYMOUS, response.role());
+        assertEquals(Role.USER, response.role());
     }
 }
