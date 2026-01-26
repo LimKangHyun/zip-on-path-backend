@@ -51,7 +51,8 @@ public class HousingService {
         Housing deletedHousing = housingRepository
                                      .findById(id)
                                      .orElseThrow(
-                                         () -> new CustomException(HousingErrorCode.HOUSING_NOT_FOUND));
+                                         () -> new CustomException(
+                                             HousingErrorCode.HOUSING_NOT_FOUND));
 
         housingRepository.delete(deletedHousing);
     }

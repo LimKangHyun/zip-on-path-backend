@@ -15,31 +15,32 @@ public class HousingController {
     private final HousingService housingService;
 
     @GetMapping("/location")
-    public ResponseEntity<List<HousingAddrDto>> getHousingLocationList(){
+    public ResponseEntity<List<HousingAddrDto>> getHousingLocationList() {
         return ResponseEntity
-                .ok()
-                .body(housingService.getHousingLocationList());
+                   .ok()
+                   .body(housingService.getHousingLocationList());
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<HousingInfoDto> getHousing(@PathVariable Integer id){
+    public ResponseEntity<HousingInfoDto> getHousing(@PathVariable Integer id) {
         return ResponseEntity
-                .ok()
-                .body(housingService.getHousingInfo(id));
+                   .ok()
+                   .body(housingService.getHousingInfo(id));
     }
 
     @PutMapping
-    public ResponseEntity<HousingInfoDto> putHousing(@RequestBody HousingUpdateDto housingUpdateDto){
+    public ResponseEntity<HousingInfoDto> putHousing(
+        @RequestBody HousingUpdateDto housingUpdateDto) {
         return ResponseEntity
-                .ok()
-                .body(housingService.updateHouseInfo(housingUpdateDto));
+                   .ok()
+                   .body(housingService.updateHouseInfo(housingUpdateDto));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteHousing(@PathVariable Integer id){
+    public ResponseEntity<Void> deleteHousing(@PathVariable Integer id) {
         housingService.deleteHousing(id);
         return ResponseEntity
-                .noContent()
-                .build();
+                   .noContent()
+                   .build();
     }
 }

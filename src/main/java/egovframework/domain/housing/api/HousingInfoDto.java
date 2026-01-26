@@ -7,6 +7,7 @@ import lombok.Getter;
 @Builder
 @Getter
 public class HousingInfoDto {
+
     private Integer id;
     private String name;
     private String roadAddr;

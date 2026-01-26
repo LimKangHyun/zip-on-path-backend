@@ -18,47 +18,55 @@ public class Housing extends BaseEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
 
-    @Column(name="name")
+    @Column(name = "name")
     private String name;
 
-    @Column(name="road_addr")
+    @Column(name = "road_addr")
     private String roadAddr;
 
-    @Column(name="first_deposit")
+    @Column(name = "first_deposit")
     private Long firstDeposit;
 
-    @Column(name="second_deposit")
+    @Column(name = "second_deposit")
     private Long secondDeposit;
 
-    @Column(name="third_deposit")
+    @Column(name = "third_deposit")
     private Long thirdDeposit;
 
-    @Column(name="first_fee")
+    @Column(name = "first_fee")
     private Long firstFee;
 
-    @Column(name="second_fee")
+    @Column(name = "second_fee")
     private Long secondFee;
 
-    @Column(name="third_fee")
+    @Column(name = "third_fee")
     private Long thirdFee;
 
     public Housing updateHousing(HousingUpdateDto housingUpdateDto) {
-        if(housingUpdateDto.getName() != null)
-            this.name =  housingUpdateDto.getName();
-        if(housingUpdateDto.getRoadAddr() != null)
+        if (housingUpdateDto.getName() != null) {
+            this.name = housingUpdateDto.getName();
+        }
+        if (housingUpdateDto.getRoadAddr() != null) {
             this.roadAddr = housingUpdateDto.getRoadAddr();
-        if(housingUpdateDto.getFirstDeposit() != null)
+        }
+        if (housingUpdateDto.getFirstDeposit() != null) {
             this.firstDeposit = housingUpdateDto.getFirstDeposit();
-        if(housingUpdateDto.getSecondDeposit() != null)
+        }
+        if (housingUpdateDto.getSecondDeposit() != null) {
             this.secondDeposit = housingUpdateDto.getSecondDeposit();
-        if(housingUpdateDto.getThirdDeposit() != null)
+        }
+        if (housingUpdateDto.getThirdDeposit() != null) {
             this.thirdDeposit = housingUpdateDto.getThirdDeposit();
-        if(housingUpdateDto.getFirstFee() != null)
+        }
+        if (housingUpdateDto.getFirstFee() != null) {
             this.firstFee = housingUpdateDto.getFirstFee();
-        if(housingUpdateDto.getSecondFee() != null)
+        }
+        if (housingUpdateDto.getSecondFee() != null) {
             this.secondFee = housingUpdateDto.getSecondFee();
-        if(housingUpdateDto.getThirdFee() != null)
+        }
+        if (housingUpdateDto.getThirdFee() != null) {
             this.thirdFee = housingUpdateDto.getThirdFee();
+        }
         return this;
     }
 }

@@ -15,12 +15,13 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
-                .csrf(csrf -> csrf.disable()) // 테스트를 위해 CSRF 해제
-                .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/housing/**").permitAll() // /housing으로 시작하는 모든 요청 허용
-                        .anyRequest().authenticated() // 그 외 요청은 인증 필요
-                )
-                .httpBasic(withDefaults()); // 혹은 formLogin().disable() 등 설정
+            .csrf(csrf -> csrf.disable()) // 테스트를 위해 CSRF 해제
+            .authorizeHttpRequests(auth -> auth
+                                               .requestMatchers("/housing/**")
+                                               .permitAll() // /housing으로 시작하는 모든 요청 허용
+                                               .anyRequest().authenticated() // 그 외 요청은 인증 필요
+            )
+            .httpBasic(withDefaults()); // 혹은 formLogin().disable() 등 설정
 
         return http.build();
     }
