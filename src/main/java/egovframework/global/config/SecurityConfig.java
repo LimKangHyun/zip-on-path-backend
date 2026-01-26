@@ -34,9 +34,9 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
-                .cors(cors -> cors.configurationSource(corsConfigurationSource))
-                .csrf(AbstractHttpConfigurer::disable)
-                .httpBasic(AbstractHttpConfigurer::disable)
+            .cors(cors -> cors.configurationSource(corsConfigurationSource))
+            .csrf(AbstractHttpConfigurer::disable)
+            .httpBasic(AbstractHttpConfigurer::disable)
             .formLogin(form -> form
                 .loginProcessingUrl("/admin/login")
                 .successHandler(successLoginHandler)
@@ -52,11 +52,11 @@ public class SecurityConfig {
                 session -> session.sessionFixation().migrateSession().maximumSessions(1)
             )
             .authorizeHttpRequests(auth -> auth
-                    .requestMatchers(HttpMethod.POST, "/admin/login").permitAll()
-                    .requestMatchers("/admin/login").permitAll()
-                    .requestMatchers("/admin/**").hasRole("ADMIN")
-                    .requestMatchers("/me").authenticated()
-                    .anyRequest().permitAll()
+                .requestMatchers(HttpMethod.POST, "/admin/login").permitAll()
+                .requestMatchers("/admin/login").permitAll()
+                .requestMatchers("/admin/**").hasRole("ADMIN")
+                .requestMatchers("/me").authenticated()
+                .anyRequest().permitAll()
             );
         return http.build();
     }
