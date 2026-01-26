@@ -4,6 +4,8 @@ import egovframework.domain.announce.dao.AnnounceRepository;
 import egovframework.domain.announce.dto.AnnounceCreateRequest;
 import egovframework.domain.announce.dto.AnnounceUpdateRequest;
 import egovframework.domain.announce.entity.Announce;
+import egovframework.global.errorcode.AnnounceErrorCode;
+import egovframework.global.errorcode.CustomException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -25,7 +27,8 @@ public class AnnounceService {
     public void updateAnnounce(AnnounceUpdateRequest request) {
         Announce announce = announceRepository
             .findById(request.getId())
-            .orElseThrow(() -> new IllegalArgumentException("해당 공고가 없음"));
+            .orElseThrow(() -> new CustomException(
+                AnnounceErrorCode.ANNOUNCE_NOT_FOUND));
 
         announce.changeName(request.getName());
         announce.changeType(request.getType());
@@ -51,7 +54,8 @@ public class AnnounceService {
     public void deleteAnnounce(int announceId) {
         Announce announce = announceRepository
             .findById(announceId)
-            .orElseThrow(() -> new IllegalArgumentException("해당 공고 없음"));
+            .orElseThrow(() -> new CustomException(
+                AnnounceErrorCode.ANNOUNCE_NOT_FOUND));
 
         announceRepository.delete(announce);
     }

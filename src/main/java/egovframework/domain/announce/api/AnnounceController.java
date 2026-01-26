@@ -25,11 +25,10 @@ public class AnnounceController {
 
     @GetMapping("/get")
     public ResponseEntity<?> getAnnounceList() {
-        List<Announce> announceList = announceService.getAnnounceList();
         return ResponseEntity
             .ok()
             .header("api", "")
-            .body(Map.of("result", announceList));
+            .body(Map.of("result", announceService.getAnnounceList()));
     }
 
     @PutMapping("/put")
