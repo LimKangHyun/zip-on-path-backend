@@ -8,7 +8,7 @@ import org.springframework.stereotype.Service;
 
 @Service
 @RequiredArgsConstructor
-public class AdminLoginService {
+public class AdminRoleService {
 
     public UserRoleResponse getCurrentRole(UserDetails userDetails) {
         Role role = extractRole(userDetails);
