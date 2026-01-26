@@ -34,7 +34,6 @@ public class Announce extends BaseEntity {
     @Column
     private LocalDate endDate;
 
-    @Builder
     public Announce(String name, String type, String organization, LocalDate startDate, LocalDate endDate) {
         this.name = name;
         this.type = type;
@@ -62,6 +61,4 @@ public class Announce extends BaseEntity {
     public void changeEndDate(LocalDate endDate) {
         this.endDate = endDate;
     }
-
-
 }

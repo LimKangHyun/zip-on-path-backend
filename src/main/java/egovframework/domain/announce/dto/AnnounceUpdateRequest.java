@@ -12,7 +12,7 @@ import java.time.LocalDate;
 public class AnnounceUpdateRequest {
 
     @NotNull
-    private Integer id;
+    private int id;
 
     @NotBlank
     private String name;
@@ -28,4 +28,13 @@ public class AnnounceUpdateRequest {
 
     @NotNull
     private LocalDate endDate;
+
+    public AnnounceUpdateRequest(int id, String name, String type, String organization, LocalDate startDate, LocalDate endDate) {
+        this.id = id;
+        this.name = name;
+        this.type = type;
+        this.organization = organization;
+        this.startDate = startDate;
+        this.endDate = endDate;
+    }
 }
