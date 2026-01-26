@@ -6,6 +6,7 @@ import egovframework.domain.housing.api.HousingUpdateDto;
 import egovframework.domain.housing.app.HousingService;
 import egovframework.domain.housing.dao.HousingRepository;
 import egovframework.domain.housing.entity.Housing;
+import egovframework.global.errorcode.CustomException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -82,8 +83,8 @@ public class HousingServiceTest {
         assertThatThrownBy(() -> {
             housingService.getHousingInfo(findId);
         })
-            .isInstanceOf(IllegalArgumentException.class)
-            .hasMessageContaining("해당 id의 임대주택이 존재하지 않습니다");
+            .isInstanceOf(CustomException.class)
+            .hasMessageContaining("해당 주택 정보가 존재하지 않습니다.");
         //Verify
         verify(housingRepository).findById(findId);
     }
@@ -125,7 +126,7 @@ public class HousingServiceTest {
         // When & Then
         assertThatThrownBy(() -> {
             housingService.updateHouseInfo(housingUpdateDto);
-        }).hasMessageContaining("해당 id의 임대주택이 존재하지 않습니다");
+        }).hasMessageContaining("해당 주택 정보가 존재하지 않습니다.");
 
         // Verify
         verify(housingRepository).findById(housingUpdateDto.getId());
@@ -162,7 +163,9 @@ public class HousingServiceTest {
         //When & Then
         assertThatThrownBy(() -> {
             housingService.deleteHousing(nonExistId);
-        }).isInstanceOf(IllegalArgumentException.class);
+        })
+            .isInstanceOf(CustomException.class)
+            .hasMessageContaining("해당 주택 정보가 존재하지 않습니다.");
 
         //Verify
         verify(housingRepository).findById(nonExistId);
