@@ -1,4 +1,4 @@
-package domain.housing.app;
+package egovframework.domain.housing.app;
 
 import egovframework.domain.housing.api.HousingAddrResponse;
 import egovframework.domain.housing.api.HousingInfoResponse;
