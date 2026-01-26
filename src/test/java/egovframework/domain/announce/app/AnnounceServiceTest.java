@@ -1,17 +1,23 @@
 package egovframework.domain.announce.app;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import egovframework.domain.announce.dao.AnnounceRepository;
+import egovframework.domain.announce.dto.AnnounceCreateRequest;
 import egovframework.domain.announce.dto.AnnounceUpdateRequest;
 import egovframework.domain.announce.entity.Announce;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -25,18 +31,26 @@ class AnnounceServiceTest {
   @InjectMocks
   AnnounceService announceService;
 
-  @Test
-  @DisplayName("공고 리스트 전체조회 테스트 : 2개")
-  void findAll() {
-    // given
-    Announce announce1 = new Announce(
+  private Announce announce1;
+
+  @BeforeEach
+  void setUp() {
+    System.out.println("=============================== setup ===============================");
+
+    announce1 = new Announce(
         "name1",
         "type1",
         "SH",
         LocalDate.of(2026, 1, 26),
         LocalDate.of(2026, 2, 5)
     );
+  }
 
+  @Test
+  @DisplayName("공고 리스트 전체조회 테스트 : 2개")
+  void findAll() {
+
+    // given
     Announce announce2 = new Announce(
         "name2",
         "type2",
@@ -61,14 +75,6 @@ class AnnounceServiceTest {
   void updateAnnounce_success() {
 
     // given
-    Announce announce1 = new Announce(
-        "name1",
-        "type1",
-        "SH",
-        LocalDate.of(2026, 1, 26),
-        LocalDate.of(2026, 2, 5)
-    );
-
     when(announceRepository.findById(1)).thenReturn(Optional.of(announce1));
 
     AnnounceUpdateRequest request = new AnnounceUpdateRequest(
@@ -87,7 +93,53 @@ class AnnounceServiceTest {
     assertEquals("newName", announce1.getName());
     assertEquals("newType", announce1.getType());
     assertEquals("newOrganization", announce1.getOrganization());
+  }
 
+  @Test
+  @DisplayName("공고 생성 테스트")
+  void createAnnounce() {
+
+    AnnounceCreateRequest request = new AnnounceCreateRequest(
+        "newName",
+        "newType",
+        "newOrganization",
+        LocalDate.of(2026, 1, 26),
+        LocalDate.of(2026, 2, 5)
+    );
+
+    // given
+    when(announceRepository.save(any(Announce.class)))
+        .thenAnswer(result -> result.getArgument(0));
+
+    // when
+    announceService.createAnnounce(request);
+
+    // then
+    ArgumentCaptor<Announce> captor = ArgumentCaptor.forClass(Announce.class);
+    verify(announceRepository).save(captor.capture());
+
+    Announce saved = captor.getValue();
+
+    assertEquals("newName", saved.getName());
+    assertEquals("newType", saved.getType());
+    assertEquals("newOrganization", saved.getOrganization());
+    assertEquals(LocalDate.of(2026, 1, 26), saved.getStartDate());
+    assertEquals(LocalDate.of(2026, 2, 5), saved.getEndDate());
+  }
+
+  @Test
+  @DisplayName("공고 삭제 테스트")
+  void deleteAnnounce() {
+    // given
+    int id = 1;
+    when(announceRepository.findById(id)).thenReturn(Optional.of(announce1));
+
+    // when
+    announceService.deleteAnnounce(id);
+
+    // then
+    verify(announceRepository).findById(id);
+    verify(announceRepository).delete(announce1);
   }
 
 }
