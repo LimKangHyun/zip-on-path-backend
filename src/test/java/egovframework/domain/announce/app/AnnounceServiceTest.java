@@ -130,7 +130,7 @@ class AnnounceServiceTest {
   @DisplayName("공고 삭제 테스트")
   void deleteAnnounce() {
     // given
-    int id = 1;
+    Integer id = 1;
     when(announceRepository.findById(id)).thenReturn(Optional.of(announce1));
 
     // when

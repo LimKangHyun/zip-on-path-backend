@@ -51,9 +51,9 @@ public class AnnounceService {
     }
 
     @Transactional
-    public void deleteAnnounce(int announceId) {
+    public void deleteAnnounce(Integer id) {
         Announce announce = announceRepository
-            .findById(announceId)
+            .findById(id)
             .orElseThrow(() -> new CustomException(
                 AnnounceErrorCode.ANNOUNCE_NOT_FOUND));
 
