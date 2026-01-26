@@ -22,16 +22,16 @@ public class HousingService {
         return housingRepository
                 .findAll()
                 .stream()
-                .map(housing -> housing.toHousingAddrDto())
+                .map(housing -> HousingAddrDto.from(housing))
                 .toList();
     }
 
     @Transactional(readOnly = true)
     public HousingInfoDto getHousingInfo(Integer id) {
-        return housingRepository
+        Housing housing =  housingRepository
                 .findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("해당 id의 임대주택이 존재하지 않습니다."))
-                .toHousingInfoDto();// orElseThrow?로 에러발생시키고 GlobalExceptionHandler로 에러 처리하기, 모르면 동료들한테 물어보기
+                .orElseThrow(() -> new IllegalArgumentException("해당 id의 임대주택이 존재하지 않습니다."));
+        return HousingInfoDto.from(housing);
     }
 
     @Transactional
@@ -39,7 +39,7 @@ public class HousingService {
         Housing housing = housingRepository
                 .findById(housingUpdateDto.getId())
                 .orElseThrow(() -> new IllegalArgumentException("해당 id의 임대주택이 존재하지 않습니다."));
-        return housing.updateHousing(housingUpdateDto).toHousingInfoDto();
+        return HousingInfoDto.from(housing.updateHousing(housingUpdateDto));
     }
 
     @Transactional

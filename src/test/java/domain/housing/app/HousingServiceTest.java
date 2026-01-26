@@ -41,9 +41,9 @@ public class HousingServiceTest {
         //then
         assertThat(resultHousingAddrDtoList).isNotNull();
         assertThat(resultHousingAddrDtoList.size()).isEqualTo(2);
-        assertThat(resultHousingAddrDtoList.get(0).getRoad_addr()).isEqualTo(
+        assertThat(resultHousingAddrDtoList.get(0).getRoadAddr()).isEqualTo(
             housing1.getRoadAddr());
-        assertThat(resultHousingAddrDtoList.get(1).getRoad_addr()).isEqualTo(
+        assertThat(resultHousingAddrDtoList.get(1).getRoadAddr()).isEqualTo(
             housing2.getRoadAddr());
         //verify
         verify(housingRepository).findAll();

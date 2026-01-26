@@ -42,29 +42,6 @@ public class Housing extends BaseEntity {
     @Column(name="third_fee")
     private Long thirdFee;
 
-    public HousingAddrDto toHousingAddrDto() {
-        return HousingAddrDto
-                .builder()
-                .id(this.id)
-                .road_addr(this.roadAddr)
-                .build();
-    }
-
-    public HousingInfoDto toHousingInfoDto() {
-        return HousingInfoDto
-                .builder()
-                .id(this.id)
-                .name(this.name)
-                .roadAddr(this.roadAddr)
-                .firstDeposit(this.firstDeposit)
-                .secondDeposit(this.secondDeposit)
-                .thirdDeposit(this.thirdDeposit)
-                .firstFee(this.firstFee)
-                .secondFee(this.secondFee)
-                .thirdFee(this.thirdFee)
-                .build();
-    }
-
     public Housing updateHousing(HousingUpdateDto housingUpdateDto) {
         if(housingUpdateDto.getName() != null)
             this.name =  housingUpdateDto.getName();
