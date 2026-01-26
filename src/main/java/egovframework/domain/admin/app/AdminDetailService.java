@@ -1,7 +1,11 @@
 package egovframework.domain.admin.app;
 
+import static egovframework.global.errorcode.AdminErrorCode.ADMIN_NOT_FOUND;
+
 import egovframework.domain.admin.dao.AdminRepository;
 import egovframework.domain.admin.entity.Admin;
+import egovframework.global.errorcode.AdminErrorCode;
+import egovframework.global.errorcode.CustomException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -18,7 +22,7 @@ public class AdminDetailService implements UserDetailsService {
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
         Admin admin = adminRepository.findByUsername(username)
-            .orElseThrow(() -> new UsernameNotFoundException("Admin not found"));
+            .orElseThrow(() -> new CustomException(AdminErrorCode.ADMIN_NOT_FOUND));
 
         return User.builder()
             .username(admin.getUsername())

@@ -1,5 +1,6 @@
 package egovframework.domain.admin.app.handler;
 
+import egovframework.global.errorcode.AdminErrorCode;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
@@ -19,7 +20,7 @@ public class AdminFailureLoginHandler implements AuthenticationFailureHandler {
         response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
         response.setContentType("application/json;charset=UTF-8");
 
-        String message = "아이디 또는 비밀번호가 올바르지 않습니다.";
+        String message = AdminErrorCode.ADMIN_LOGIN_FAILED.getMessage();
 
         response.getWriter().write("""
                 {
