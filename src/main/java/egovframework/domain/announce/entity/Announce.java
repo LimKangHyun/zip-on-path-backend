@@ -31,24 +31,13 @@ public class Announce extends BaseEntity {
     @Column(name = "end_date")
     private LocalDate endDate;
 
-    public Announce(String name, String type, String organization, LocalDate startDate, LocalDate endDate) {
+    public Announce(String name, String type, String organization, LocalDate startDate,
+        LocalDate endDate) {
         this.name = name;
         this.type = type;
         this.organization = organization;
         this.startDate = startDate;
         this.endDate = endDate;
-    }
-
-    public void changeName(String name) {
-        this.name = name;
-    }
-
-    public void changeType(String type) {
-        this.type = type;
-    }
-
-    public void changeOrganization(String organization) {
-        this.organization = organization;
     }
 
     public void changeStarDate(LocalDate startDate) {

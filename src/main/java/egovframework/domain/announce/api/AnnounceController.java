@@ -2,8 +2,8 @@ package egovframework.domain.announce.api;
 
 import egovframework.domain.announce.app.AnnounceService;
 import egovframework.domain.announce.dto.AnnounceCreateRequest;
+import egovframework.domain.announce.dto.AnnounceInfoResponse;
 import egovframework.domain.announce.dto.AnnounceUpdateRequest;
-import egovframework.domain.announce.entity.Announce;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -25,37 +25,32 @@ public class AnnounceController {
     private final AnnounceService announceService;
 
     @GetMapping("/get")
-    public ResponseEntity<?> getAnnounceList() {
+    public ResponseEntity<List<AnnounceInfoResponse>> getAnnounceList() {
         return ResponseEntity
-            .ok()
-            .header("api", "")
-            .body(Map.of("result", announceService.getAnnounceList()));
+                   .ok()
+                   .body(announceService.getAnnounceList());
     }
 
     @PutMapping("/put")
-    public ResponseEntity<?> putAnnounce(AnnounceUpdateRequest request) {
-        announceService.updateAnnounce(request);
+    public ResponseEntity<AnnounceInfoResponse> putAnnounce(AnnounceUpdateRequest request) {
         return ResponseEntity
-            .ok()
-            .header("api", "announce")
-            .body(Map.of("result", ""));
+                   .ok()
+                   .body(announceService.updateAnnounce(request));
     }
+
     @PostMapping("/post")
-    public ResponseEntity<?> postAnnounce(AnnounceCreateRequest request) {
-        announceService.createAnnounce(request);
+    public ResponseEntity<AnnounceInfoResponse> postAnnounce(AnnounceCreateRequest request) {
         return ResponseEntity
-            .ok()
-            .header("api", "announce")
-            .body(Map.of("result", ""));
+                   .ok()
+                   .body(announceService.createAnnounce(request));
     }
 
     @DeleteMapping("/delete/{id}")
-    public ResponseEntity<?> deleteAnnounce(@PathVariable Integer id) {
+    public ResponseEntity<Void> deleteAnnounce(@PathVariable Integer id) {
         announceService.deleteAnnounce(id);
         return ResponseEntity
-            .ok()
-            .header("api", "announce")
-            .body(Map.of("result", ""));
+                   .noContent()
+                   .build();
     }
 
 }

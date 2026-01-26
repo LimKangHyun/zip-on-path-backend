@@ -26,7 +26,8 @@ public class AnnounceCreateRequest {
     @NotNull
     private LocalDate endDate;
 
-    public AnnounceCreateRequest(String name, String type, String organization, LocalDate startDate, LocalDate endDate) {
+    public AnnounceCreateRequest(String name, String type, String organization, LocalDate startDate,
+        LocalDate endDate) {
         this.name = name;
         this.type = type;
         this.organization = organization;

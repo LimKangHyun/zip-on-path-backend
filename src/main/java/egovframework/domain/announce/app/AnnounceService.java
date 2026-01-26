@@ -2,10 +2,12 @@ package egovframework.domain.announce.app;
 
 import egovframework.domain.announce.dao.AnnounceRepository;
 import egovframework.domain.announce.dto.AnnounceCreateRequest;
+import egovframework.domain.announce.dto.AnnounceInfoResponse;
 import egovframework.domain.announce.dto.AnnounceUpdateRequest;
 import egovframework.domain.announce.entity.Announce;
 import egovframework.global.errorcode.AnnounceErrorCode;
 import egovframework.global.errorcode.CustomException;
+import java.util.Objects;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -19,27 +21,36 @@ public class AnnounceService {
     private final AnnounceRepository announceRepository;
 
     @Transactional(readOnly = true)
-    public List<Announce> getAnnounceList() {
-        return announceRepository.findAll();
+    public List<AnnounceInfoResponse> getAnnounceList() {
+        return announceRepository
+                   .findAll()
+                   .stream()
+                   .map(AnnounceInfoResponse::from)
+                   .toList();
     }
 
     @Transactional
-    public void updateAnnounce(AnnounceUpdateRequest request) {
+    public AnnounceInfoResponse updateAnnounce(AnnounceUpdateRequest request) {
         Announce announce = announceRepository
-            .findById(request.getId())
-            .orElseThrow(() -> new CustomException(
-                AnnounceErrorCode.ANNOUNCE_NOT_FOUND));
+                                .findById(request.getId())
+                                .orElseThrow(() -> new CustomException(
+                                    AnnounceErrorCode.ANNOUNCE_NOT_FOUND));
 
-        announce.changeName(request.getName());
-        announce.changeType(request.getType());
-        announce.changeOrganization(request.getOrganization());
-        announce.changeStarDate(request.getStartDate());
-        announce.changeEndDate(request.getEndDate());
+        boolean isSameStartDate = Objects.equals(request.getStartDate(), announce.getStartDate());
+        if (!isSameStartDate) {
+            announce.changeStarDate(request.getStartDate());
+        }
+        boolean isSameEndDate = Objects.equals(request.getEndDate(), announce.getEndDate());
+        if (!isSameEndDate) {
+            announce.changeEndDate(request.getEndDate());
+        }
+
+        return AnnounceInfoResponse.from(announce);
     }
 
     @Transactional
-    public void createAnnounce(AnnounceCreateRequest request) {
-        announceRepository.save(
+    public AnnounceInfoResponse createAnnounce(AnnounceCreateRequest request) {
+        Announce saved = announceRepository.save(
             new Announce(
                 request.getName(),
                 request.getType(),
@@ -48,14 +59,15 @@ public class AnnounceService {
                 request.getEndDate()
             )
         );
+        return AnnounceInfoResponse.from(saved);
     }
 
     @Transactional
     public void deleteAnnounce(Integer id) {
         Announce announce = announceRepository
-            .findById(id)
-            .orElseThrow(() -> new CustomException(
-                AnnounceErrorCode.ANNOUNCE_NOT_FOUND));
+                                .findById(id)
+                                .orElseThrow(() -> new CustomException(
+                                    AnnounceErrorCode.ANNOUNCE_NOT_FOUND));
 
         announceRepository.delete(announce);
     }
