@@ -6,4 +6,5 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface HousingRepository extends JpaRepository<Housing, Integer> {
+
 }
