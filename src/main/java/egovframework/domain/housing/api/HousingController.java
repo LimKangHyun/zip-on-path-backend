@@ -1,6 +1,7 @@
 package egovframework.domain.housing.api;
 
 import egovframework.domain.housing.app.HousingService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -15,25 +16,25 @@ public class HousingController {
     private final HousingService housingService;
 
     @GetMapping("/location")
-    public ResponseEntity<List<HousingAddrDto>> getHousingLocationList() {
+    public ResponseEntity<List<HousingAddrResponse>> getHousingLocationList() {
         return ResponseEntity
                    .ok()
                    .body(housingService.getHousingLocationList());
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<HousingInfoDto> getHousing(@PathVariable Integer id) {
+    public ResponseEntity<HousingInfoResponse> getHousing(@PathVariable Integer id) {
         return ResponseEntity
                    .ok()
                    .body(housingService.getHousingInfo(id));
     }
 
     @PutMapping
-    public ResponseEntity<HousingInfoDto> putHousing(
-        @RequestBody HousingUpdateDto housingUpdateDto) {
+    public ResponseEntity<HousingInfoResponse> putHousing(
+        @RequestBody @Valid HousingUpdateRequest housingUpdateRequest) {
         return ResponseEntity
                    .ok()
-                   .body(housingService.updateHouseInfo(housingUpdateDto));
+                   .body(housingService.updateHouseInfo(housingUpdateRequest));
     }
 
     @DeleteMapping("/{id}")

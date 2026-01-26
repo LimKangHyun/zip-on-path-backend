@@ -1,8 +1,8 @@
 package egovframework.domain.housing.app;
 
-import egovframework.domain.housing.api.HousingAddrDto;
-import egovframework.domain.housing.api.HousingInfoDto;
-import egovframework.domain.housing.api.HousingUpdateDto;
+import egovframework.domain.housing.api.HousingAddrResponse;
+import egovframework.domain.housing.api.HousingInfoResponse;
+import egovframework.domain.housing.api.HousingUpdateRequest;
 import egovframework.domain.housing.dao.HousingRepository;
 import egovframework.domain.housing.entity.Housing;
 import egovframework.global.errorcode.CustomException;
@@ -20,30 +20,30 @@ public class HousingService {
     private final HousingRepository housingRepository;
 
     @Transactional(readOnly = true)
-    public List<HousingAddrDto> getHousingLocationList() {
+    public List<HousingAddrResponse> getHousingLocationList() {
         return housingRepository
                    .findAll()
                    .stream()
-                   .map(housing -> HousingAddrDto.from(housing))
+                   .map(housing -> HousingAddrResponse.from(housing))
                    .toList();
     }
 
     @Transactional(readOnly = true)
-    public HousingInfoDto getHousingInfo(Integer id) {
+    public HousingInfoResponse getHousingInfo(Integer id) {
         Housing housing = housingRepository
                               .findById(id)
                               .orElseThrow(
                                   () -> new CustomException(HousingErrorCode.HOUSING_NOT_FOUND));
-        return HousingInfoDto.from(housing);
+        return HousingInfoResponse.from(housing);
     }
 
     @Transactional
-    public HousingInfoDto updateHouseInfo(HousingUpdateDto housingUpdateDto) {
+    public HousingInfoResponse updateHouseInfo(HousingUpdateRequest housingUpdateRequest) {
         Housing housing = housingRepository
-                              .findById(housingUpdateDto.getId())
+                              .findById(housingUpdateRequest.getId())
                               .orElseThrow(
                                   () -> new CustomException(HousingErrorCode.HOUSING_NOT_FOUND));
-        return HousingInfoDto.from(housing.updateHousing(housingUpdateDto));
+        return HousingInfoResponse.from(housing.updateHousing(housingUpdateRequest));
     }
 
     @Transactional

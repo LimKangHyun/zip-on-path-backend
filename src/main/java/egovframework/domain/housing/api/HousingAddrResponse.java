@@ -6,13 +6,13 @@ import lombok.Getter;
 
 @Builder
 @Getter
-public class HousingAddrDto {
+public class HousingAddrResponse {
 
     private Integer id;
     private String roadAddr;
 
-    public static HousingAddrDto from(Housing housing) {
-        return HousingAddrDto
+    public static HousingAddrResponse from(Housing housing) {
+        return HousingAddrResponse
                    .builder()
                    .id(housing.getId())
                    .roadAddr(housing.getRoadAddr())

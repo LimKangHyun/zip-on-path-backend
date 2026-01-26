@@ -1,8 +1,8 @@
 package domain.housing.app;
 
-import egovframework.domain.housing.api.HousingAddrDto;
-import egovframework.domain.housing.api.HousingInfoDto;
-import egovframework.domain.housing.api.HousingUpdateDto;
+import egovframework.domain.housing.api.HousingAddrResponse;
+import egovframework.domain.housing.api.HousingInfoResponse;
+import egovframework.domain.housing.api.HousingUpdateRequest;
 import egovframework.domain.housing.app.HousingService;
 import egovframework.domain.housing.dao.HousingRepository;
 import egovframework.domain.housing.entity.Housing;
@@ -38,7 +38,7 @@ public class HousingServiceTest {
         List<Housing> mockList = List.of(housing1, housing2);
         when(housingRepository.findAll()).thenReturn(mockList);
         //when
-        List<HousingAddrDto> resultHousingAddrDtoList = housingService.getHousingLocationList();
+        List<HousingAddrResponse> resultHousingAddrDtoList = housingService.getHousingLocationList();
         //then
         assertThat(resultHousingAddrDtoList).isNotNull();
         assertThat(resultHousingAddrDtoList.size()).isEqualTo(2);
@@ -62,7 +62,7 @@ public class HousingServiceTest {
         when(housingRepository.findById(id)).thenReturn(Optional.of(housing));
 
         //when
-        HousingInfoDto resultHousingDto = housingService.getHousingInfo(id);
+        HousingInfoResponse resultHousingDto = housingService.getHousingInfo(id);
 
         //then
         assertThat(resultHousingDto).isNotNull();
@@ -98,14 +98,14 @@ public class HousingServiceTest {
                                       .id(id)
                                       .name("before name")
                                       .build();
-        HousingUpdateDto housingUpdateDto = HousingUpdateDto.builder()
+        HousingUpdateRequest housingUpdateRequest = HousingUpdateRequest.builder()
                                                 .id(id)
                                                 .name("new name")
                                                 .build();
         when(housingRepository.findById(id)).thenReturn(Optional.of(existingHousing));
 
         // When
-        HousingInfoDto resultHousingInfoDto = housingService.updateHouseInfo(housingUpdateDto);
+        HousingInfoResponse resultHousingInfoDto = housingService.updateHouseInfo(housingUpdateRequest);
 
         // Then
         assertThat(resultHousingInfoDto.getName()).isEqualTo("new name");
@@ -118,18 +118,18 @@ public class HousingServiceTest {
     @DisplayName("주택 정보 수정 테스트 - 실패")
     public void updateHousingFailure() {
         // Given
-        HousingUpdateDto housingUpdateDto = HousingUpdateDto.builder()
+        HousingUpdateRequest housingUpdateRequest = HousingUpdateRequest.builder()
                                                 .id(1)
                                                 .name("after name")
                                                 .build();
-        when(housingRepository.findById(housingUpdateDto.getId())).thenReturn(Optional.empty());
+        when(housingRepository.findById(housingUpdateRequest.getId())).thenReturn(Optional.empty());
         // When & Then
         assertThatThrownBy(() -> {
-            housingService.updateHouseInfo(housingUpdateDto);
+            housingService.updateHouseInfo(housingUpdateRequest);
         }).hasMessageContaining("해당 주택 정보가 존재하지 않습니다.");
 
         // Verify
-        verify(housingRepository).findById(housingUpdateDto.getId());
+        verify(housingRepository).findById(housingUpdateRequest.getId());
 
     }
 

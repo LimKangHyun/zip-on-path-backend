@@ -1,8 +1,6 @@
 package egovframework.domain.housing.entity;
 
-import egovframework.domain.housing.api.HousingAddrDto;
-import egovframework.domain.housing.api.HousingInfoDto;
-import egovframework.domain.housing.api.HousingUpdateDto;
+import egovframework.domain.housing.api.HousingUpdateRequest;
 import egovframework.global.entity.BaseEntity;
 import jakarta.persistence.*;
 import lombok.*;
@@ -42,30 +40,30 @@ public class Housing extends BaseEntity {
     @Column(name = "third_fee")
     private Long thirdFee;
 
-    public Housing updateHousing(HousingUpdateDto housingUpdateDto) {
-        if (housingUpdateDto.getName() != null) {
-            this.name = housingUpdateDto.getName();
+    public Housing updateHousing(HousingUpdateRequest housingUpdateRequest) {
+        if (housingUpdateRequest.getName() != null) {
+            this.name = housingUpdateRequest.getName();
         }
-        if (housingUpdateDto.getRoadAddr() != null) {
-            this.roadAddr = housingUpdateDto.getRoadAddr();
+        if (housingUpdateRequest.getRoadAddr() != null) {
+            this.roadAddr = housingUpdateRequest.getRoadAddr();
         }
-        if (housingUpdateDto.getFirstDeposit() != null) {
-            this.firstDeposit = housingUpdateDto.getFirstDeposit();
+        if (housingUpdateRequest.getFirstDeposit() != null) {
+            this.firstDeposit = housingUpdateRequest.getFirstDeposit();
         }
-        if (housingUpdateDto.getSecondDeposit() != null) {
-            this.secondDeposit = housingUpdateDto.getSecondDeposit();
+        if (housingUpdateRequest.getSecondDeposit() != null) {
+            this.secondDeposit = housingUpdateRequest.getSecondDeposit();
         }
-        if (housingUpdateDto.getThirdDeposit() != null) {
-            this.thirdDeposit = housingUpdateDto.getThirdDeposit();
+        if (housingUpdateRequest.getThirdDeposit() != null) {
+            this.thirdDeposit = housingUpdateRequest.getThirdDeposit();
         }
-        if (housingUpdateDto.getFirstFee() != null) {
-            this.firstFee = housingUpdateDto.getFirstFee();
+        if (housingUpdateRequest.getFirstFee() != null) {
+            this.firstFee = housingUpdateRequest.getFirstFee();
         }
-        if (housingUpdateDto.getSecondFee() != null) {
-            this.secondFee = housingUpdateDto.getSecondFee();
+        if (housingUpdateRequest.getSecondFee() != null) {
+            this.secondFee = housingUpdateRequest.getSecondFee();
         }
-        if (housingUpdateDto.getThirdFee() != null) {
-            this.thirdFee = housingUpdateDto.getThirdFee();
+        if (housingUpdateRequest.getThirdFee() != null) {
+            this.thirdFee = housingUpdateRequest.getThirdFee();
         }
         return this;
     }
