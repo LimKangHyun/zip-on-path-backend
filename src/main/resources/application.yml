@@ -9,13 +9,7 @@ spring:
   config:
     import: optional:file:.env[.properties]
 
-  security:
-    user:
-      name: ${ADMIN_USERNAME}      # 기본 로그인 계정
-      password: ${ADMIN_PASSWORD}  # 기본 비밀번호
-
   jpa:
-    # Open-Session-In-View(OSIV) 설정
     open-in-view: false
     hibernate:
       ddl-auto: create-drop       # 필요에 따라 create, validate 등으로 변경 가능
