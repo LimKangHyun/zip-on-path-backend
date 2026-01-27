@@ -15,7 +15,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
-import java.util.Map;
 
 @RestController
 @RequestMapping("/announce")
@@ -46,7 +45,7 @@ public class AnnounceController {
     }
 
     @DeleteMapping("/delete/{id}")
-    public ResponseEntity<Void> deleteAnnounce(@PathVariable Integer id) {
+    public ResponseEntity<Void> deleteAnnounce(@PathVariable Long id) {
         announceService.deleteAnnounce(id);
         return ResponseEntity
                    .noContent()
