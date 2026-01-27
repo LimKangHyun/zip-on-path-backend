@@ -129,7 +129,7 @@ public class CrawlingService {
                 return List.of(new Item(
                     "LH",
                     fileName,
-                    "Duplicate"
+                    "DUPLICATE"
                 ));
             }
 
