@@ -8,5 +8,5 @@ import lombok.NoArgsConstructor;
 @Getter
 @NoArgsConstructor
 public class CrawlingRunRequest {
-
+    private String sourece; // "LH" / "SH"
 }
