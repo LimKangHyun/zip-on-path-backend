@@ -1,10 +1,7 @@
-package egovframework.domain.crawling.dto;
+package egovframework.domain.announce.crawling.dto;
 
-import egovframework.domain.announce.entity.Announce;
-import java.time.LocalDate;
 import java.util.List;
 import lombok.AllArgsConstructor;
-import lombok.Builder;
 import lombok.Getter;
 
 @Getter

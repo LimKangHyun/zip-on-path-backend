@@ -1,14 +1,18 @@
-package egovframework.domain.crawling.app;
+package egovframework.domain.announce.crawling.app;
 
-import egovframework.domain.crawling.dto.CrawlingRunResponse;
-import egovframework.domain.crawling.dto.CrawlingRunResponse.Item;
-import egovframework.domain.crawling.type.CrawlingSource;
+import egovframework.domain.announce.crawling.dto.CrawlingRunResponse;
+import egovframework.domain.announce.crawling.dto.CrawlingRunResponse.Item;
+import egovframework.domain.announce.crawling.util.CrawlingSource;
+import egovframework.domain.announce.crawling.util.FileNameTransLator;
+import egovframework.global.errorcode.CrawlingErrorCode;
+import egovframework.global.errorcode.CustomException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.KeyManagementException;
 import java.security.NoSuchAlgorithmException;
 import java.security.cert.X509Certificate;
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import javax.net.ssl.HttpsURLConnection;
@@ -28,8 +32,11 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class CrawlingService {
 
-//  @Scheduled(fixedRate = 60 * 60 * 12)
-//  @Scheduled(fixedRate = 10)
+    private String lastLhPanId = "";
+    private String lastShSeqId = "";
+
+    //  @Scheduled(fixedRate = 60 * 60 * 12)
+    @Scheduled(fixedRate = 10)
     @Transactional
     public CrawlingRunResponse run() {
 
@@ -82,10 +89,10 @@ public class CrawlingService {
     }
 
     private List<Item> crawlLH(Path saveDir) {
-        String fileName = "";
+        String fileName = "UNKNOWN";
         String status = "FAIL";
         try {
-            // DOM 형식 문서를 담은 Document 클래스의 객체 doc
+            // 1. DOM 형식 문서를 담은 Document 클래스의 객체 doc 생성
             Document doc =
                 Jsoup
                     .connect("https://apply.lh.or.kr/lhapply/apply/wt/wrtanc/selectWrtancList.do?")
@@ -102,24 +109,35 @@ public class CrawlingService {
                     .data("startDt", "2025-10-14")
                     .data("endDt", "2026-01-27")
                     .data("currPage", "1")
-                    .data("listCo", "50")             // 한 번에 볼 개수
+                    .data("listCo", "50")
                     .userAgent("Mozilla/5.0")
                     .timeout(10000)
                     .get();
 
             // 2. 목록에서 가장 첫 번째(최상단) 행(tr) 딱 하나만 선택
-            //Element firstRow = listDoc.select(".bbs_ListA tbody tr").first();
             Element firstRow = doc.select(".bbs_ListA tbody tr").first();
 
             // 3. 최상단 공고의 상세 페이지 진입을 위한 파라미터 추출
             Element linkBtn = firstRow.select("a.wrtancInfoBtn").first();
-            String panId = linkBtn.attr("data-id1"); // 비교
-            String title = linkBtn.select("span").first().text();
+            String panId = linkBtn.attr("data-id1");
+
+            String rawFileName = linkBtn.select("span").first().text();
+            fileName = FileNameTransLator.createLhFileNameKo(rawFileName);
+
+            if (panId.equals(lastLhPanId)) {
+
+                return List.of(new Item(
+                    "LH",
+                    fileName,
+                    "Duplicate"
+                ));
+            }
 
             // 4. 상세 페이지로 "클릭해서 들어가기" (두 번째 Request)
             Document detailDoc =
                 Jsoup
-                    .connect("https://apply.lh.or.kr/lhapply/apply/wt/wrtanc/selectWrtancInfo.do")
+                    .connect(
+                        "https://apply.lh.or.kr/lhapply/apply/wt/wrtanc/selectWrtancInfo.do")
                     .sslSocketFactory(HttpsURLConnection.getDefaultSSLSocketFactory())
                     .data("panId", panId)
                     .data("ccrCnntSysDsCd", "03")
@@ -134,30 +152,37 @@ public class CrawlingService {
             // 5. 상세페이지에서
             Element excelLink = detailDoc.select("a:contains(.xlsx)").first();
 
-            if (excelLink != null) {
-                String href = excelLink.attr("href");
-                String fileId = href.split("'")[1];
-
-                fileName = excelLink.text().trim();
-                String downloadUrl = "https://apply.lh.or.kr/lhapply/lhFile.do?fileid=" + fileId;
-
-                Path targetPath = saveDir.resolve(fileName);
-
-                byte[] fileBytes = Jsoup.connect(downloadUrl)
-                                       .sslSocketFactory(
-                                           HttpsURLConnection.getDefaultSSLSocketFactory())
-                                       .ignoreContentType(true)        // 엑셀 파일이라도 무시하고 받아옴
-                                       .maxBodySize(0)                 // 용량 제한 해제 (중요!)
-                                       .execute()
-                                       .bodyAsBytes();
-
-                Files.write(targetPath, fileBytes);
+            if (excelLink == null) {
+                return List.of(new Item(
+                    "LH",
+                    fileName,
+                    status
+                ));
             }
 
+            String href = excelLink.attr("href");
+            String fileId = href.split("'")[1];
+
+            String downloadUrl =
+                "https://apply.lh.or.kr/lhapply/lhFile.do?fileid=" + fileId;
+
+            Path targetPath = saveDir.resolve(fileName);
+
+            byte[] fileBytes = Jsoup.connect(downloadUrl)
+                                   .sslSocketFactory(
+                                       HttpsURLConnection.getDefaultSSLSocketFactory())
+                                   .ignoreContentType(true)        // 엑셀 파일이라도 무시하고 받아옴
+                                   .maxBodySize(0)                 // 용량 제한 해제 (중요!)
+                                   .execute()
+                                   .bodyAsBytes();
+
+            Files.write(targetPath, fileBytes);
+
             status = "SUCCESS";
+            lastLhPanId = panId;
 
         } catch (Exception e) {
-            e.printStackTrace();
+            throw new CustomException(CrawlingErrorCode.CRAWLING_SERVER_ERROR);
         }
 
         return List.of(new Item(
@@ -168,7 +193,7 @@ public class CrawlingService {
     }
 
     private List<Item> crawlSH(Path saveDir) {
-        String fileName = "";
+        String fileName = "UNKNOWN";
         String status = "FAIL";
         try {
             Document doc =
@@ -189,6 +214,8 @@ public class CrawlingService {
                     .get();
 
             Element firstRow = doc.select("#listTb table tbody tr").first();
+            String rawFileName = firstRow.text().trim();
+            fileName = FileNameTransLator.createShFileNameKo(rawFileName);
 
             if (firstRow == null) {
                 System.out.println("1");
@@ -196,10 +223,18 @@ public class CrawlingService {
             }
 
             Element linkBtn = firstRow.select("td.txtL a").first();
-            String title = linkBtn.text().trim();
+
             String onClickVal = linkBtn.attr("onclick");
 
             String seqId = onClickVal.split("'")[1];
+
+            if (seqId.equals(lastShSeqId)) {
+                return List.of(new Item(
+                    "SH",
+                    fileName,
+                    "Duplicate"
+                ));
+            }
 
             Document detailDoc =
                 Jsoup
@@ -218,23 +253,22 @@ public class CrawlingService {
             }
 
             String txtContent = Jsoup.connect("https://www.i-sh.co.kr/main/com/file/innoFD.do")
-                                    .sslSocketFactory(HttpsURLConnection.getDefaultSSLSocketFactory())
+                                    .sslSocketFactory(
+                                        HttpsURLConnection.getDefaultSSLSocketFactory())
                                     .data("brdId", "GS0401")
                                     .data("seq", seqId)
                                     .data("fileTp", "A")
                                     .data("fileSeq", "18") // 고정값 혹은 추출 필요
                                     .timeout(10000)
-                                    .ignoreContentType(true).execute().body(); // 메모장에서 String 주소 가져오기
-
+                                    .ignoreContentType(true).execute()
+                                    .body(); // 메모장에서 String 주소 가져오기
 
             String lid = txtContent.split("lid=")[1].split("\\s+")[0].trim();
+
             if (lid.isEmpty()) {
                 System.out.println("3");
                 return List.of(new Item("SH", fileName, status));
             }
-            System.out.println(lid);
-
-            fileName = title.replaceAll("[\\\\/:*?\"<>|]", "_") + ".xlsx";
 
             byte[] fileBytes =
                 Jsoup
@@ -246,17 +280,20 @@ public class CrawlingService {
                     .data("linkpwd", "")
                     .timeout(10000)
                     .method(Method.POST)
-                    .userAgent("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36")
+                    .userAgent(
+                        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36")
                     .ignoreContentType(true)        // 엑셀 파일이라도 무시하고 받아옴
                     .maxBodySize(0)                 // 용량 제한 해제 (중요!)
                     .execute()
                     .bodyAsBytes();
 
             Files.write(saveDir.resolve(fileName), fileBytes);
+
             status = "SUCCESS";
+            lastShSeqId = seqId;
 
         } catch (Exception e) {
-            e.printStackTrace();
+            throw new CustomException(CrawlingErrorCode.CRAWLING_SERVER_ERROR);
         }
 
         return List.of(new Item(
@@ -266,15 +303,12 @@ public class CrawlingService {
         ));
     }
 
-
     private Path buildSaveDir(String src) {
-        LocalDate nowDate = LocalDate.now();
+        String nowDate = LocalDate.now().format(DateTimeFormatter.BASIC_ISO_DATE);
         return Path.of(
             "excel",
             src.toLowerCase(),
-            String.valueOf(nowDate.getYear()),
-            String.valueOf(nowDate.getMonthValue()),
-            String.valueOf(nowDate.getDayOfMonth())
+            nowDate
         );
     }
 
