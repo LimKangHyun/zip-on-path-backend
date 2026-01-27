@@ -32,27 +32,51 @@ public class FavoriteSearchService {
     public FavoriteAddrResponse searchFavoriteAddr(FavoriteAddrRequest req) throws CustomException {
         try {
             String encodedKeyword = URLEncoder.encode(req.keyword(), StandardCharsets.UTF_8);
-            String urlString =
-                baseUrl + "?countPerPage=10&crtfckey=" + apiKey + "&currentPage=1&keyword="
-                    + encodedKeyword + "&targetSrid=5186";
-            ;
 
-            URL url = new URL(urlString);
-            HttpURLConnection conn = (HttpURLConnection) url.openConnection();
-            conn.setRequestMethod("GET");
-            conn.setRequestProperty("Content-type", "application/json");
+            JsonNode jibunResult = callAddressApi(buildJibunAddrUrl(encodedKeyword));
+            JsonNode jibunList = jibunResult.path("result").path("jusoList");
 
-            JsonNode root = objectMapper.readTree(conn.getInputStream());
-            JsonNode jusoList = root.path("result").path("jusoList");
-
-            if (!jusoList.isArray() || jusoList.isEmpty()) {
-                throw new CustomException(GeOnPaaSErrorCode.ADDRESS_NOT_FOUND);
+            if (jibunList.isArray() && !jibunList.isEmpty()) {
+                return favoriteAddrMapper.toResponse(jibunList.get(0));
             }
 
-            return favoriteAddrMapper.toResponse(jusoList.get(0));
+            JsonNode roadResult = callAddressApi(buildRoadAddrUrl(encodedKeyword));
+            JsonNode roadList = roadResult.path("result").path("jusoList");
+
+            if (roadList.isArray() && !roadList.isEmpty()) {
+                return favoriteAddrMapper.toResponse(roadList.get(0));
+            }
+            throw new CustomException(GeOnPaaSErrorCode.ADDRESS_NOT_FOUND);
 
         } catch (IOException e) {
             throw new CustomException(GeOnPaaSErrorCode.API_SERVER_ERROR);
         }
+    }
+
+    private String buildJibunAddrUrl(String keyword) {
+        return baseUrl + "/jibun"
+            + "?countPerPage=10"
+            + "&crtfckey=" + apiKey
+            + "&currentPage=1"
+            + "&keyword=" + keyword
+            + "&targetSrid=5186";
+    }
+
+    private String buildRoadAddrUrl(String keyword) {
+        return baseUrl + "/road"
+            + "?countPerPage=10"
+            + "&crtfckey=" + apiKey
+            + "&currentPage=1"
+            + "&keyword=" + keyword
+            + "&targetSrid=5186";
+    }
+
+    private JsonNode callAddressApi(String urlString) throws IOException {
+        URL url = new URL(urlString);
+        HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+        conn.setRequestMethod("GET");
+        conn.setRequestProperty("Content-type", "application/json");
+
+        return objectMapper.readTree(conn.getInputStream());
     }
 }

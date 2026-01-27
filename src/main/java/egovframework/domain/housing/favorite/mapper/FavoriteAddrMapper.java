@@ -11,8 +11,10 @@ public class FavoriteAddrMapper {
         return new FavoriteAddrResponse(
             juso.path("buildX").asText(),
             juso.path("buildY").asText(),
-            juso.path("roadAddr").asText(),
-            juso.path("buildName").asText()
+            juso.path("buildName").asText(),
+            juso.path("buildAddr").asText(),
+            juso.path("jibunAddr").asText(null),
+            juso.path("roadAddr").asText(null)
         );
     }
 }
