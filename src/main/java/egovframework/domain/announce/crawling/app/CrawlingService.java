@@ -35,8 +35,8 @@ public class CrawlingService {
     private String lastLhPanId = "";
     private String lastShSeqId = "";
 
-    //  @Scheduled(fixedRate = 60 * 60 * 12)
-    @Scheduled(fixedRate = 10)
+    @Scheduled(fixedRate = 60 * 60 * 12)
+//    @Scheduled(fixedRate = 10)
     @Transactional
     public CrawlingRunResponse run() {
 
