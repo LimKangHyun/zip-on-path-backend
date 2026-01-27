@@ -1,5 +1,6 @@
-package egovframework.domain.housing.favorite;
+package egovframework.domain.housing.favorite.api;
 
+import egovframework.domain.housing.favorite.app.FavoriteSearchService;
 import egovframework.domain.housing.favorite.dto.FavoriteAddrRequest;
 import egovframework.domain.housing.favorite.dto.FavoriteAddrResponse;
 import lombok.RequiredArgsConstructor;
