@@ -7,19 +7,16 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.KeyManagementException;
 import java.security.NoSuchAlgorithmException;
-import java.security.SecureRandom;
-import java.security.cert.CertificateException;
 import java.security.cert.X509Certificate;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
-import javax.net.ssl.HostnameVerifier;
 import javax.net.ssl.HttpsURLConnection;
 import javax.net.ssl.SSLContext;
-import javax.net.ssl.SSLSession;
 import javax.net.ssl.TrustManager;
 import javax.net.ssl.X509TrustManager;
 import lombok.RequiredArgsConstructor;
+import org.jsoup.Connection.Method;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
@@ -30,27 +27,29 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class CrawlingService {
 
-    private static final String SH_LIST_URL =
-        "https://www.i-sh.co.kr/main/lay2/program/S1T297C4476/www/brd/m_247/list.do?multi_itm_seq=2";
-
     @Transactional
-    public CrawlingRunResponse run()  {
+    public CrawlingRunResponse run() {
 
         List<Item> items = new ArrayList<>();
 
         try {
             SSLContext sc = SSLContext.getInstance("SSL");
-            sc.init(null, new TrustManager[]{ new X509TrustManager() {
-                public void checkClientTrusted(X509Certificate[] chain, String authType) {}
-                public void checkServerTrusted(X509Certificate[] chain, String authType) {}
-                public X509Certificate[] getAcceptedIssuers() { return null; }
+            sc.init(null, new TrustManager[]{new X509TrustManager() {
+                public void checkClientTrusted(X509Certificate[] chain, String authType) {
+                }
+
+                public void checkServerTrusted(X509Certificate[] chain, String authType) {
+                }
+
+                public X509Certificate[] getAcceptedIssuers() {
+                    return null;
+                }
             }}, new java.security.SecureRandom());
             HttpsURLConnection.setDefaultSSLSocketFactory(sc.getSocketFactory());
 
         } catch (NoSuchAlgorithmException | KeyManagementException e) {
             throw new RuntimeException(e);
         }
-
 
         for (CrawlingSource src : CrawlingSource.values()) {
             items.addAll(runSource(src));
@@ -102,7 +101,7 @@ public class CrawlingService {
                     .data("currPage", "1")
                     .data("listCo", "50")             // 한 번에 볼 개수
                     .userAgent("Mozilla/5.0")
-                    .timeout(5000)
+                    .timeout(10000)
                     .get();
 
             // 2. 목록에서 가장 첫 번째(최상단) 행(tr) 딱 하나만 선택
@@ -126,13 +125,13 @@ public class CrawlingService {
                     .data("mi", "1026")
                     .data("netbgn", "prwrt")
                     .userAgent("Mozilla/5.0")
-                    .timeout(5000)
+                    .timeout(10000)
                     .get();
 
             // 5. 상세페이지에서
             Element excelLink = detailDoc.select("a:contains(.xlsx)").first();
 
-            if(excelLink != null ) {
+            if (excelLink != null) {
                 String href = excelLink.attr("href");
                 String fileId = href.split("'")[1];
 
@@ -142,7 +141,8 @@ public class CrawlingService {
                 Path targetPath = saveDir.resolve(fileName);
 
                 byte[] fileBytes = Jsoup.connect(downloadUrl)
-                                       .sslSocketFactory(HttpsURLConnection.getDefaultSSLSocketFactory())
+                                       .sslSocketFactory(
+                                           HttpsURLConnection.getDefaultSSLSocketFactory())
                                        .ignoreContentType(true)        // 엑셀 파일이라도 무시하고 받아옴
                                        .maxBodySize(0)                 // 용량 제한 해제 (중요!)
                                        .execute()
@@ -165,11 +165,101 @@ public class CrawlingService {
     }
 
     private List<Item> crawlSH(Path saveDir) {
+        String fileName = "";
+        String status = "FAIL";
+        try {
+            Document doc =
+                Jsoup
+                    .connect(
+                        "https://www.i-sh.co.kr/main/lay2/program/S1T297C4476/www/brd/m_247/list.do")
+                    .sslSocketFactory(HttpsURLConnection.getDefaultSSLSocketFactory())
+                    .data("page", "1")
+                    .data("itm_seq_1", "1")
+                    .data("multi_itm_seq", "") // 필요시 값 할당
+                    .data("isRecrnoti", "notType1")
+                    .data("splyTy", "04")      // 매입임대
+                    .data("annType1", "on")
+                    .data("srchTp", "0")
+                    .data("srchWord", "청년")   // 검색어 '청년'
+                    .userAgent("Mozilla/5.0")
+                    .timeout(10000)
+                    .get();
+
+            Element firstRow = doc.select("#listTb table tbody tr").first();
+
+            if (firstRow == null) {
+                System.out.println("1");
+                return List.of(new Item("SH", fileName, status));
+            }
+
+            Element linkBtn = firstRow.select("td.txtL a").first();
+            String title = linkBtn.text().trim();
+            String onClickVal = linkBtn.attr("onclick");
+
+            String seqId = onClickVal.split("'")[1];
+
+            Document detailDoc =
+                Jsoup
+                    .connect(
+                        "https://www.i-sh.co.kr/main/lay2/program/S1T297C4476/www/brd/m_247/view.do")
+                    .sslSocketFactory(HttpsURLConnection.getDefaultSSLSocketFactory())
+                    .data("seq", seqId)
+                    .userAgent("Mozilla/5.0")
+                    .timeout(10000)
+                    .get();
+
+            Element txtLink = detailDoc.select("a:contains(.txt)").first();
+            if (txtLink == null) {
+                System.out.println("2");
+                return List.of(new Item("SH", fileName, status));
+            }
+
+            String txtContent = Jsoup.connect("https://www.i-sh.co.kr/main/com/file/innoFD.do")
+                                    .sslSocketFactory(HttpsURLConnection.getDefaultSSLSocketFactory())
+                                    .data("brdId", "GS0401")
+                                    .data("seq", seqId)
+                                    .data("fileTp", "A")
+                                    .data("fileSeq", "18") // 고정값 혹은 추출 필요
+                                    .timeout(10000)
+                                    .ignoreContentType(true).execute().body(); // 메모장에서 String 주소 가져오기
+
+
+            String lid = txtContent.split("lid=")[1].split("\\s+")[0].trim();
+            if (lid.isEmpty()) {
+                System.out.println("3");
+                return List.of(new Item("SH", fileName, status));
+            }
+            System.out.println(lid);
+
+            fileName = title.replaceAll("[\\\\/:*?\"<>|]", "_") + ".xlsx";
+
+            byte[] fileBytes =
+                Jsoup
+                    .connect("https://webhard.i-sh.co.kr/pm/linkdown.htm")
+                    .sslSocketFactory(HttpsURLConnection.getDefaultSSLSocketFactory())
+                    .header("Referer", "https://www.i-sh.co.kr/")
+                    .data("lid", lid)
+                    .data("act", "down")
+                    .data("linkpwd", "")
+                    .timeout(10000)
+                    .method(Method.POST)
+                    .userAgent("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36")
+                    .ignoreContentType(true)        // 엑셀 파일이라도 무시하고 받아옴
+                    .maxBodySize(0)                 // 용량 제한 해제 (중요!)
+                    .execute()
+                    .bodyAsBytes();
+
+            Files.write(saveDir.resolve(fileName), fileBytes);
+            status = "SUCCESS";
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
 
         return List.of(new Item(
             "SH",
-            "TODO_LH_NOTICE_URL",
-            "FAIL"
+            fileName,
+            status
         ));
     }
 
