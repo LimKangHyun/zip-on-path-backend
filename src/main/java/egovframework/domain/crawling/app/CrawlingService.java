@@ -20,6 +20,7 @@ import org.jsoup.Connection.Method;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,6 +28,8 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class CrawlingService {
 
+//  @Scheduled(fixedRate = 60 * 60 * 12)
+//  @Scheduled(fixedRate = 10)
     @Transactional
     public CrawlingRunResponse run() {
 
