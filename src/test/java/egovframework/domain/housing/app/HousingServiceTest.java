@@ -1,5 +1,6 @@
 package egovframework.domain.housing.app;
 
+import egovframework.domain.housing.api.FeatureCollectionResponse;
 import egovframework.domain.housing.api.HousingAddrResponse;
 import egovframework.domain.housing.api.HousingInfoResponse;
 import egovframework.domain.housing.api.HousingUpdateRequest;
@@ -9,6 +10,9 @@ import egovframework.global.errorcode.CustomException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.locationtech.jts.geom.Coordinate;
+import org.locationtech.jts.geom.GeometryFactory;
+import org.locationtech.jts.geom.PrecisionModel;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -169,5 +173,46 @@ public class HousingServiceTest {
         //Verify
         verify(housingRepository).findById(nonExistId);
         verify(housingRepository, never()).delete(any());
+    }
+
+    @Test
+    @DisplayName("주택 리스트 GeoJSON 조회 테스트 - 성공")
+    public void getFeatureCollectionSuccess(){
+        // Given
+        GeometryFactory factory = new GeometryFactory(new PrecisionModel(), 4326);
+
+        Housing housing1 = Housing.builder()
+                               .id(1)
+                               .name("서초 청년 매입임대")
+                               .roadAddr("서울특별시 서초구 서초대로 123")
+                               .firstDeposit(45000000L)
+                               .firstFee(350000L)
+                               .point(factory.createPoint(new Coordinate(127.0123, 37.4843)))
+                               .build();
+        Housing housing2 = Housing.builder()
+                               .id(2)
+                               .name("성수동 사회주택")
+                               .roadAddr("서울특별시 성동구 아차산로 45")
+                               .firstDeposit(30000000L)
+                               .firstFee(280000L)
+                               .point(factory.createPoint(new Coordinate(127.0567, 37.5445)))
+                               .build();
+        List<Housing> mockList = List.of(housing1, housing2);
+        when(housingRepository.findAll()).thenReturn(mockList);
+
+        // When
+        FeatureCollectionResponse featureCollectionResponse = housingService.getFeatureCollection();
+
+        // Then
+        assertThat(featureCollectionResponse).isNotNull();
+        assertThat(featureCollectionResponse.getFeatures()).hasSize(2);
+        assertThat(featureCollectionResponse.getFeatures().get(0).getProperties().get("name"))
+            .isEqualTo("서초 청년 매입임대");
+        assertThat(featureCollectionResponse.getFeatures().get(1).getProperties().get("name"))
+            .isEqualTo("성수동 사회주택");
+        assertThat(featureCollectionResponse.getProperties()).containsEntry("name", "임대 주택 포인트 레이어");
+
+        // Verify
+        verify(housingRepository, times(1)).findAll();
     }
 }
