@@ -63,7 +63,7 @@ public class AnnounceService {
     }
 
     @Transactional
-    public void deleteAnnounce(Integer id) {
+    public void deleteAnnounce(Long id) {
         Announce announce = announceRepository
                                 .findById(id)
                                 .orElseThrow(() -> new CustomException(

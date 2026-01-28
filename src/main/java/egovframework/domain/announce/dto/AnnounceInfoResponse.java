@@ -9,7 +9,7 @@ import lombok.Getter;
 @Builder
 public class AnnounceInfoResponse {
 
-    private int id;
+    private Long id;
 
     private String name;
 

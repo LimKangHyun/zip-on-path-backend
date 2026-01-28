@@ -1,6 +1,5 @@
 package egovframework.domain.announce.dto;
 
-import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -12,7 +11,7 @@ import java.time.LocalDate;
 public class AnnounceUpdateRequest {
 
     @NotNull
-    private int id;
+    private Long id;
 
     @NotNull
     private LocalDate startDate;
@@ -20,7 +19,7 @@ public class AnnounceUpdateRequest {
     @NotNull
     private LocalDate endDate;
 
-    public AnnounceUpdateRequest(int id, LocalDate startDate, LocalDate endDate) {
+    public AnnounceUpdateRequest(Long id, LocalDate startDate, LocalDate endDate) {
         this.id = id;
         this.startDate = startDate;
         this.endDate = endDate;

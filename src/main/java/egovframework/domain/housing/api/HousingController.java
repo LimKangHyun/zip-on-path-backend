@@ -15,6 +15,13 @@ public class HousingController {
 
     private final HousingService housingService;
 
+    @GetMapping("/point-layer")
+    public ResponseEntity<FeatureCollectionResponse> getHousingGeoJsonList(){
+        return ResponseEntity
+                   .ok()
+                   .body(housingService.getFeatureCollection());
+    }
+
     @GetMapping("/location")
     public ResponseEntity<List<HousingAddrResponse>> getHousingLocationList() {
         return ResponseEntity
