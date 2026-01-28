@@ -1,8 +1,10 @@
 package egovframework.domain.housing.app;
 
+import egovframework.domain.housing.api.FeatureCollectionResponse;
 import egovframework.domain.housing.api.HousingAddrResponse;
 import egovframework.domain.housing.api.HousingInfoResponse;
 import egovframework.domain.housing.api.HousingUpdateRequest;
+import egovframework.domain.housing.api.PointGeometryResponse;
 import egovframework.domain.housing.dao.HousingRepository;
 import egovframework.domain.housing.entity.Housing;
 import egovframework.global.errorcode.CustomException;
@@ -18,6 +20,16 @@ import java.util.List;
 public class HousingService {
 
     private final HousingRepository housingRepository;
+
+    @Transactional(readOnly = true)
+    public FeatureCollectionResponse getFeatureCollection(){
+        List<PointGeometryResponse> pointGeometryResponseList =  housingRepository
+                   .findAll()
+                   .stream()
+                   .map(housing -> PointGeometryResponse.from(housing))
+                   .toList();
+        return FeatureCollectionResponse.of(pointGeometryResponseList, "임대 주택 포인트 레이어");
+    }
 
     @Transactional(readOnly = true)
     public List<HousingAddrResponse> getHousingLocationList() {

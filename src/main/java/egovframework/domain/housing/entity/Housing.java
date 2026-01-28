@@ -3,7 +3,9 @@ package egovframework.domain.housing.entity;
 import egovframework.domain.housing.api.HousingUpdateRequest;
 import egovframework.global.entity.BaseEntity;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotNull;
 import lombok.*;
+import org.locationtech.jts.geom.Point;
 
 @Entity
 @Getter
@@ -16,13 +18,16 @@ public class Housing extends BaseEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
 
-    @Column(name = "name")
+    @Column(name = "name", nullable = false, length = 32)
+    @NotNull
     private String name;
 
-    @Column(name = "road_addr")
+    @Column(name = "road_addr", nullable = false, length = 255)
+    @NotNull
     private String roadAddr;
 
-    @Column(name = "first_deposit")
+    @Column(name = "first_deposit", nullable = false)
+    @NotNull
     private Long firstDeposit;
 
     @Column(name = "second_deposit")
@@ -31,7 +36,8 @@ public class Housing extends BaseEntity {
     @Column(name = "third_deposit")
     private Long thirdDeposit;
 
-    @Column(name = "first_fee")
+    @Column(name = "first_fee", nullable = false)
+    @NotNull
     private Long firstFee;
 
     @Column(name = "second_fee")
@@ -39,6 +45,10 @@ public class Housing extends BaseEntity {
 
     @Column(name = "third_fee")
     private Long thirdFee;
+
+    @Column(name = "housing_coordinate", columnDefinition = "geometry(Point, 4326)", nullable = false)
+    @NotNull
+    private Point point;
 
     public Housing updateHousing(HousingUpdateRequest housingUpdateRequest) {
         if (housingUpdateRequest.getName() != null) {
@@ -66,5 +76,12 @@ public class Housing extends BaseEntity {
             this.thirdFee = housingUpdateRequest.getThirdFee();
         }
         return this;
+    }
+
+    public double getPointX(){
+        return this.point.getX();
+    }
+    public double getPointY(){
+        return this.point.getY();
     }
 }
