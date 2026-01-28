@@ -4,7 +4,6 @@ import egovframework.domain.housing.api.FeatureCollectionResponse;
 import egovframework.domain.housing.api.HousingAddrResponse;
 import egovframework.domain.housing.api.HousingInfoResponse;
 import egovframework.domain.housing.api.HousingUpdateRequest;
-import egovframework.domain.housing.app.HousingService;
 import egovframework.domain.housing.dao.HousingRepository;
 import egovframework.domain.housing.entity.Housing;
 import egovframework.global.errorcode.CustomException;
@@ -37,8 +36,8 @@ public class HousingServiceTest {
     @DisplayName("주택 위치 리스트 조회 테스트 - 성공")
     public void getHousingLocationListSuccess() {
         //given
-        Housing housing1 = Housing.builder().id(1).name("행복주택1").roadAddr("서울").build();
-        Housing housing2 = Housing.builder().id(2).name("행복주택2").roadAddr("경기").build();
+        Housing housing1 = Housing.builder().id(1L).name("행복주택1").roadAddr("서울").build();
+        Housing housing2 = Housing.builder().id(2L).name("행복주택2").roadAddr("경기").build();
         List<Housing> mockList = List.of(housing1, housing2);
         when(housingRepository.findAll()).thenReturn(mockList);
         //when
@@ -58,7 +57,7 @@ public class HousingServiceTest {
     @DisplayName("주택 정보 조회 테스트 - 성공")
     public void getHousingSuccess() {
         //Given
-        Integer id = 1;
+        Long id = 1L;
         Housing housing = Housing.builder()
                               .id(id)
                               .name("행복주택")
@@ -80,7 +79,7 @@ public class HousingServiceTest {
     @DisplayName("주택 정보 조회 테스트 - 실패")
     public void getHousingFailure() {
         //Given
-        Integer findId = 1;
+        Long findId = 1L;
         when(housingRepository.findById(findId)).thenReturn(Optional.empty());
 
         //When & Then
@@ -97,7 +96,7 @@ public class HousingServiceTest {
     @DisplayName("주택 정보 수정 테스트 - 성공")
     public void updateHousingSuccess() {
         // Given
-        Integer id = 1;
+        Long id = 1L;
         Housing existingHousing = Housing.builder()
                                       .id(id)
                                       .name("before name")
@@ -123,7 +122,7 @@ public class HousingServiceTest {
     public void updateHousingFailure() {
         // Given
         HousingUpdateRequest housingUpdateRequest = HousingUpdateRequest.builder()
-                                                .id(1)
+                                                .id(1L)
                                                 .name("after name")
                                                 .build();
         when(housingRepository.findById(housingUpdateRequest.getId())).thenReturn(Optional.empty());
@@ -141,7 +140,7 @@ public class HousingServiceTest {
     @DisplayName("주택 정보 삭제 테스트 - 성공")
     public void deleteHousingSuccess() {
         // Given
-        Integer id = 1;
+        Long id = 1L;
         Housing deletedHousing = Housing.builder()
                                      .id(id)
                                      .name("deleted housing name")
@@ -161,7 +160,7 @@ public class HousingServiceTest {
     @DisplayName("주택 정보 삭제 테스트 - 실패")
     public void deleteHousingFailure() {
         //Given
-        Integer nonExistId = 99;
+        Long nonExistId = 99L;
         when(housingRepository.findById(nonExistId)).thenReturn(Optional.empty());
 
         //When & Then

@@ -74,10 +74,10 @@ class AnnounceServiceTest {
     void updateAnnounce_success() {
 
         // given
-        when(announceRepository.findById(1)).thenReturn(Optional.of(announce1));
+        when(announceRepository.findById(1L)).thenReturn(Optional.of(announce1));
 
         AnnounceUpdateRequest request = new AnnounceUpdateRequest(
-            1,
+            1L,
             LocalDate.of(2026, 1, 27),
             LocalDate.of(2026, 2, 6)
         );
@@ -126,7 +126,7 @@ class AnnounceServiceTest {
     @DisplayName("공고 삭제 테스트")
     void deleteAnnounce() {
         // given
-        Integer id = 1;
+        Long id = 1L;
         when(announceRepository.findById(id)).thenReturn(Optional.of(announce1));
 
         // when
