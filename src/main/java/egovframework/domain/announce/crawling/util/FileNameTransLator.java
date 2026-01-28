@@ -9,14 +9,12 @@ public class FileNameTransLator {
     private static final Map<String, String> DICTIONARY = new LinkedHashMap<>();
 
     static {
-        // 주 키워드
         DICTIONARY.put("매입임대주택", "Purchase_Rental_Housing");
         DICTIONARY.put("예비입주자", "Reserve_Tenants");
         DICTIONARY.put("입주자모집공고", "Recruitment_Notice");
         DICTIONARY.put("모집공고", "Recruitment_Notice");
         DICTIONARY.put("청년", "Youth");
 
-        // 날짜 및 기타
         DICTIONARY.put("년", "Y");
         DICTIONARY.put("차", "th");
     }

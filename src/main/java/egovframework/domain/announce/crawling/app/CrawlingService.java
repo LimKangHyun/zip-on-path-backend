@@ -3,6 +3,7 @@ package egovframework.domain.announce.crawling.app;
 import egovframework.domain.announce.crawling.dto.CrawlingRunResponse;
 import egovframework.domain.announce.crawling.dto.CrawlingRunResponse.Item;
 import egovframework.domain.announce.crawling.util.CrawlingSource;
+import egovframework.domain.announce.crawling.util.CrawlingStatus;
 import egovframework.domain.announce.crawling.util.FileNameTransLator;
 import egovframework.global.errorcode.CrawlingErrorCode;
 import egovframework.global.errorcode.CustomException;
@@ -36,7 +37,6 @@ public class CrawlingService {
     private String lastShSeqId = "";
 
     @Scheduled(fixedRate = 60 * 60 * 12)
-//    @Scheduled(fixedRate = 10)
     @Transactional
     public CrawlingRunResponse run() {
 
@@ -66,7 +66,7 @@ public class CrawlingService {
         }
 
         int total = items.size();
-        int success = (int) items.stream().filter(i -> "SUCCESS".equals(i.getStatus())).count();
+        int success = (int) items.stream().filter(i -> CrawlingStatus.SUCCESS.equals(i.getStatus())).count();
         int fail = total - success;
 
         return new CrawlingRunResponse(total, success, fail, items);
@@ -90,22 +90,21 @@ public class CrawlingService {
 
     private List<Item> crawlLH(Path saveDir) {
         String fileName = "UNKNOWN";
-        String status = "FAIL";
+        CrawlingStatus status = CrawlingStatus.FAIL;
         try {
-            // 1. DOM 형식 문서를 담은 Document 클래스의 객체 doc 생성
             Document doc =
                 Jsoup
                     .connect("https://apply.lh.or.kr/lhapply/apply/wt/wrtanc/selectWrtancList.do?")
                     .sslSocketFactory(HttpsURLConnection.getDefaultSSLSocketFactory())
                     .data("mi", "1026")
-                    .data("srchUppAisTpCd", "061339") // 상위 유형 검색 코드
-                    .data("uppAisTpCd", "13")         // 실제 선택된 유형 (매입임대)
-                    .data("aisTpCd", "26")            // 세부 유형 (매입임대)
-                    .data("cnpCd", "11")              // 서울
-                    .data("panSs", "")                // 상태 (전체면 비움)
-                    .data("panNm", "청년 매입임대")      // 검색어
-                    .data("srchY", "Y")               // ★ 검색 여부를 Y로 해줘야 필터가 먹힙니다
-                    .data("schTy", "0")               // 게시일 기준
+                    .data("srchUppAisTpCd", "061339")
+                    .data("uppAisTpCd", "13")
+                    .data("aisTpCd", "26")
+                    .data("cnpCd", "11")
+                    .data("panSs", "")
+                    .data("panNm", "청년 매입임대")
+                    .data("srchY", "Y")
+                    .data("schTy", "0")
                     .data("startDt", "2025-10-14")
                     .data("endDt", "2026-01-27")
                     .data("currPage", "1")
@@ -114,10 +113,8 @@ public class CrawlingService {
                     .timeout(10000)
                     .get();
 
-            // 2. 목록에서 가장 첫 번째(최상단) 행(tr) 딱 하나만 선택
             Element firstRow = doc.select(".bbs_ListA tbody tr").first();
 
-            // 3. 최상단 공고의 상세 페이지 진입을 위한 파라미터 추출
             Element linkBtn = firstRow.select("a.wrtancInfoBtn").first();
             String panId = linkBtn.attr("data-id1");
 
@@ -129,11 +126,10 @@ public class CrawlingService {
                 return List.of(new Item(
                     "LH",
                     fileName,
-                    "DUPLICATE"
+                    CrawlingStatus.DUPLICATE
                 ));
             }
 
-            // 4. 상세 페이지로 "클릭해서 들어가기" (두 번째 Request)
             Document detailDoc =
                 Jsoup
                     .connect(
@@ -149,7 +145,6 @@ public class CrawlingService {
                     .timeout(10000)
                     .get();
 
-            // 5. 상세페이지에서
             Element excelLink = detailDoc.select("a:contains(.xlsx)").first();
 
             if (excelLink == null) {
@@ -171,14 +166,14 @@ public class CrawlingService {
             byte[] fileBytes = Jsoup.connect(downloadUrl)
                                    .sslSocketFactory(
                                        HttpsURLConnection.getDefaultSSLSocketFactory())
-                                   .ignoreContentType(true)        // 엑셀 파일이라도 무시하고 받아옴
-                                   .maxBodySize(0)                 // 용량 제한 해제 (중요!)
+                                   .ignoreContentType(true)
+                                   .maxBodySize(0)
                                    .execute()
                                    .bodyAsBytes();
 
             Files.write(targetPath, fileBytes);
 
-            status = "SUCCESS";
+            status = CrawlingStatus.SUCCESS;
             lastLhPanId = panId;
 
         } catch (Exception e) {
@@ -194,7 +189,7 @@ public class CrawlingService {
 
     private List<Item> crawlSH(Path saveDir) {
         String fileName = "UNKNOWN";
-        String status = "FAIL";
+        CrawlingStatus status = CrawlingStatus.FAIL;
         try {
             Document doc =
                 Jsoup
@@ -203,12 +198,12 @@ public class CrawlingService {
                     .sslSocketFactory(HttpsURLConnection.getDefaultSSLSocketFactory())
                     .data("page", "1")
                     .data("itm_seq_1", "1")
-                    .data("multi_itm_seq", "") // 필요시 값 할당
+                    .data("multi_itm_seq", "")
                     .data("isRecrnoti", "notType1")
-                    .data("splyTy", "04")      // 매입임대
+                    .data("splyTy", "04")
                     .data("annType1", "on")
                     .data("srchTp", "0")
-                    .data("srchWord", "청년")   // 검색어 '청년'
+                    .data("srchWord", "청년")
                     .userAgent("Mozilla/5.0")
                     .timeout(10000)
                     .get();
@@ -232,7 +227,7 @@ public class CrawlingService {
                 return List.of(new Item(
                     "SH",
                     fileName,
-                    "Duplicate"
+                    CrawlingStatus.DUPLICATE
                 ));
             }
 
@@ -258,10 +253,11 @@ public class CrawlingService {
                                     .data("brdId", "GS0401")
                                     .data("seq", seqId)
                                     .data("fileTp", "A")
-                                    .data("fileSeq", "18") // 고정값 혹은 추출 필요
+                                    .data("fileSeq", "18")
                                     .timeout(10000)
+                                    .userAgent("Mozilla/5.0")
                                     .ignoreContentType(true).execute()
-                                    .body(); // 메모장에서 String 주소 가져오기
+                                    .body();
 
             String lid = txtContent.split("lid=")[1].split("\\s+")[0].trim();
 
@@ -280,16 +276,15 @@ public class CrawlingService {
                     .data("linkpwd", "")
                     .timeout(10000)
                     .method(Method.POST)
-                    .userAgent(
-                        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36")
-                    .ignoreContentType(true)        // 엑셀 파일이라도 무시하고 받아옴
-                    .maxBodySize(0)                 // 용량 제한 해제 (중요!)
+                    .userAgent("Mozilla/5.0")
+                    .ignoreContentType(true)
+                    .maxBodySize(0)
                     .execute()
                     .bodyAsBytes();
 
             Files.write(saveDir.resolve(fileName), fileBytes);
 
-            status = "SUCCESS";
+            status = CrawlingStatus.SUCCESS;
             lastShSeqId = seqId;
 
         } catch (Exception e) {

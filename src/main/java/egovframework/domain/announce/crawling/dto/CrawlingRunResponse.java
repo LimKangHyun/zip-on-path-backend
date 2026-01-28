@@ -1,5 +1,6 @@
 package egovframework.domain.announce.crawling.dto;
 
+import egovframework.domain.announce.crawling.util.CrawlingStatus;
 import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -18,7 +19,7 @@ public class CrawlingRunResponse {
     public static class Item {
         private String source;
         private String fileName;
-        private String status;
+        private CrawlingStatus status;
     }
 
 }
