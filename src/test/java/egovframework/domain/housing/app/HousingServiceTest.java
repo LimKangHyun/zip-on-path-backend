@@ -3,7 +3,6 @@ package egovframework.domain.housing.app;
 import egovframework.domain.housing.api.HousingAddrResponse;
 import egovframework.domain.housing.api.HousingInfoResponse;
 import egovframework.domain.housing.api.HousingUpdateRequest;
-import egovframework.domain.housing.app.HousingService;
 import egovframework.domain.housing.dao.HousingRepository;
 import egovframework.domain.housing.entity.Housing;
 import egovframework.global.errorcode.CustomException;
