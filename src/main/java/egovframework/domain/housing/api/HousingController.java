@@ -23,7 +23,7 @@ public class HousingController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<HousingInfoResponse> getHousing(@PathVariable Integer id) {
+    public ResponseEntity<HousingInfoResponse> getHousing(@PathVariable Long id) {
         return ResponseEntity
                    .ok()
                    .body(housingService.getHousingInfo(id));
@@ -38,7 +38,7 @@ public class HousingController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteHousing(@PathVariable Integer id) {
+    public ResponseEntity<Void> deleteHousing(@PathVariable Long id) {
         housingService.deleteHousing(id);
         return ResponseEntity
                    .noContent()

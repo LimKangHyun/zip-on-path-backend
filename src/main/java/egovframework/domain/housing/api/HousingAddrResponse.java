@@ -8,7 +8,7 @@ import lombok.Getter;
 @Getter
 public class HousingAddrResponse {
 
-    private Integer id;
+    private Long id;
     private String roadAddr;
 
     public static HousingAddrResponse from(Housing housing) {
