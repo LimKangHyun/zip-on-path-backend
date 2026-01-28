@@ -29,7 +29,7 @@ public class HousingService {
     }
 
     @Transactional(readOnly = true)
-    public HousingInfoResponse getHousingInfo(Integer id) {
+    public HousingInfoResponse getHousingInfo(Long id) {
         Housing housing = housingRepository
                               .findById(id)
                               .orElseThrow(
@@ -47,7 +47,7 @@ public class HousingService {
     }
 
     @Transactional
-    public void deleteHousing(Integer id) {
+    public void deleteHousing(Long id) {
         Housing deletedHousing = housingRepository
                                      .findById(id)
                                      .orElseThrow(
