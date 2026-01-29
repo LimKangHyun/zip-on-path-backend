@@ -1,5 +1,6 @@
 package egovframework.domain.housing.entity;
 
+import egovframework.domain.announce.entity.Announce;
 import egovframework.domain.housing.api.HousingUpdateRequest;
 import egovframework.global.entity.BaseEntity;
 import jakarta.persistence.*;
@@ -50,6 +51,10 @@ public class Housing extends BaseEntity {
     @NotNull
     private Point point;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "announce_id")
+    private Announce announce;
+
     public Housing updateHousing(HousingUpdateRequest housingUpdateRequest) {
         if (housingUpdateRequest.getName() != null) {
             this.name = housingUpdateRequest.getName();
@@ -81,6 +86,7 @@ public class Housing extends BaseEntity {
     public double getPointX(){
         return this.point.getX();
     }
+
     public double getPointY(){
         return this.point.getY();
     }
