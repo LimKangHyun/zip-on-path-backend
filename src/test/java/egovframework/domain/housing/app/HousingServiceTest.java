@@ -185,16 +185,12 @@ public class HousingServiceTest {
                                .id(1L)
                                .name("서초 청년 매입임대")
                                .roadAddr("서울특별시 서초구 서초대로 123")
-                               .firstDeposit(45000000L)
-                               .firstFee(350000L)
                                .point(factory.createPoint(new Coordinate(127.0123, 37.4843)))
                                .build();
         Housing housing2 = Housing.builder()
                                .id(2L)
                                .name("성수동 사회주택")
                                .roadAddr("서울특별시 성동구 아차산로 45")
-                               .firstDeposit(30000000L)
-                               .firstFee(280000L)
                                .point(factory.createPoint(new Coordinate(127.0567, 37.5445)))
                                .build();
         List<Housing> mockList = List.of(housing1, housing2);

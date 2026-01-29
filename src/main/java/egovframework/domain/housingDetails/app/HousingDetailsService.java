@@ -1,0 +1,61 @@
+package egovframework.domain.housingDetails.app;
+
+import egovframework.domain.housingDetails.api.HousingDetailsListResponse;
+import egovframework.domain.housingDetails.api.HousingDetailsResponse;
+import egovframework.domain.housingDetails.api.HousingDetailsUpdateRequest;
+import egovframework.domain.housingDetails.api.HousingDetailsUpdateResponse;
+import egovframework.domain.housingDetails.dao.HousingDetailsRepository;
+import egovframework.domain.housingDetails.entity.HousingDetails;
+import egovframework.global.errorcode.CustomException;
+import egovframework.global.errorcode.HousingDetailsErrorCode;
+import java.util.List;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+@Transactional
+@RequiredArgsConstructor
+public class HousingDetailsService {
+
+    private final HousingDetailsRepository housingDetailsRepository;
+
+    @Transactional(readOnly = true)
+    public HousingDetailsResponse getHousingDetails(Long id) {
+        HousingDetails housingDetails = housingDetailsRepository
+                                            .findById(id)
+                                            .orElseThrow(() -> {
+                                                return new CustomException(
+                                                    HousingDetailsErrorCode.HOUSING_NOT_FOUND);
+                                            });
+        return HousingDetailsResponse.from(housingDetails);
+    }
+
+    @Transactional(readOnly = true)
+    public HousingDetailsListResponse getHousingDetailsList() {
+        List<HousingDetailsResponse> housingDetailsList = housingDetailsRepository
+                                                              .findAll()
+                                                              .stream()
+                                                              .map(
+                                                                  housingDetails -> HousingDetailsResponse.from(
+                                                                      housingDetails))
+                                                              .toList();
+        return HousingDetailsListResponse.from(housingDetailsList);
+    }
+
+    public HousingDetailsUpdateResponse updateHousingDetails(Long id,
+        HousingDetailsUpdateRequest housingDetailsPutRequest) {
+        HousingDetails housingDetails = housingDetailsRepository.findById(id).orElseThrow(() -> {
+            throw new CustomException(HousingDetailsErrorCode.HOUSING_NOT_FOUND);
+        });
+        return HousingDetailsUpdateResponse.from(housingDetails.update(housingDetailsPutRequest));
+    }
+
+
+    public void deleteHousingDetails(Long id) {
+        HousingDetails deleteHousingDetails = housingDetailsRepository.findById(id)
+                                                  .orElseThrow(() -> new CustomException(
+                                                      HousingDetailsErrorCode.HOUSING_NOT_FOUND));
+        housingDetailsRepository.delete(deleteHousingDetails);
+    }
+}

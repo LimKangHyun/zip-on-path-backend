@@ -27,26 +27,6 @@ public class Housing extends BaseEntity {
     @NotNull
     private String roadAddr;
 
-    @Column(name = "first_deposit", nullable = false)
-    @NotNull
-    private Long firstDeposit;
-
-    @Column(name = "second_deposit")
-    private Long secondDeposit;
-
-    @Column(name = "third_deposit")
-    private Long thirdDeposit;
-
-    @Column(name = "first_fee", nullable = false)
-    @NotNull
-    private Long firstFee;
-
-    @Column(name = "second_fee")
-    private Long secondFee;
-
-    @Column(name = "third_fee")
-    private Long thirdFee;
-
     @Column(name = "housing_coordinate", columnDefinition = "geometry(Point, 4326)", nullable = false)
     @NotNull
     private Point point;
@@ -61,24 +41,6 @@ public class Housing extends BaseEntity {
         }
         if (housingUpdateRequest.getRoadAddr() != null) {
             this.roadAddr = housingUpdateRequest.getRoadAddr();
-        }
-        if (housingUpdateRequest.getFirstDeposit() != null) {
-            this.firstDeposit = housingUpdateRequest.getFirstDeposit();
-        }
-        if (housingUpdateRequest.getSecondDeposit() != null) {
-            this.secondDeposit = housingUpdateRequest.getSecondDeposit();
-        }
-        if (housingUpdateRequest.getThirdDeposit() != null) {
-            this.thirdDeposit = housingUpdateRequest.getThirdDeposit();
-        }
-        if (housingUpdateRequest.getFirstFee() != null) {
-            this.firstFee = housingUpdateRequest.getFirstFee();
-        }
-        if (housingUpdateRequest.getSecondFee() != null) {
-            this.secondFee = housingUpdateRequest.getSecondFee();
-        }
-        if (housingUpdateRequest.getThirdFee() != null) {
-            this.thirdFee = housingUpdateRequest.getThirdFee();
         }
         return this;
     }
