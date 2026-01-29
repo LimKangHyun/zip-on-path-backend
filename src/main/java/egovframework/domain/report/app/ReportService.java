@@ -8,9 +8,9 @@ import egovframework.domain.report.mapper.ReportResolveMapper;
 import egovframework.global.errorcode.CustomException;
 import egovframework.global.errorcode.ReportErrorCode;
 import java.util.List;
-import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Sort;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -20,22 +20,15 @@ public class ReportService {
     private final ReportRepository reportRepository;
     private final ReportResolveMapper reportResolveMapper;
 
-    public ReportListResponse getReportList() {
+    public ReportListResponse getReportList(Pageable pageable) {
 
-        List<Report> reportList = reportRepository.findAll(Sort.by(Sort.Direction.DESC, "id"));
+        Page<Report> reportPage = reportRepository.findAll(pageable);
 
-        List<ReportResponse> responseList = reportList.stream()
-            .map(report -> new ReportResponse(
-                report.getId(),
-                report.getHousingId(),
-                report.getType(),
-                report.getReason(),
-                report.isResolved(),
-                report.getCreatedAt()
-            ))
-            .collect(Collectors.toList());
+        List<ReportResponse> responseList = reportPage.getContent().stream()
+            .map(reportResolveMapper::toResponse)
+            .toList();
 
-        return new ReportListResponse(responseList, reportList.size());
+        return new ReportListResponse(responseList, reportPage.getTotalElements());
     }
 
     public ReportResponse resolveReport(Long id) {
