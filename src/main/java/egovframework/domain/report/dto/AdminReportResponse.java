@@ -7,6 +7,5 @@ public record AdminReportResponse(
     Long housingId,
     String type,
     String reason,
-    boolean resolved,
-    LocalDateTime createdAt
+    boolean resolved
 ) { }

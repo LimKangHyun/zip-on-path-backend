@@ -13,8 +13,7 @@ public class ReportMapper {
             report.getHousingId(),
             report.getType(),
             report.getReason(),
-            report.isResolved(),
-            report.getCreatedAt()
+            report.isResolved()
         );
     }
 }
