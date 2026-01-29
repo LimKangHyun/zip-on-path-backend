@@ -4,13 +4,15 @@ import static org.mockito.Mockito.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 import egovframework.domain.report.dao.ReportRepository;
-import egovframework.domain.report.dto.ReportListResponse;
-import egovframework.domain.report.dto.ReportResponse;
+import egovframework.domain.report.dto.AdminReportResponse;
+import egovframework.domain.report.dto.ReportItemListResponse;
+import egovframework.domain.report.dto.ReportItemResponse;
 import egovframework.domain.report.entity.Report;
-import egovframework.domain.report.mapper.ReportResolveMapper;
+import egovframework.domain.report.mapper.ReportMapper;
 import egovframework.global.errorcode.CustomException;
 import egovframework.global.errorcode.ReportErrorCode;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -30,7 +32,7 @@ class ReportServiceTest {
     private ReportRepository reportRepository;
 
     @Mock
-    private ReportResolveMapper reportResolveMapper;
+    private ReportMapper reportMapper;
 
     @BeforeEach
     void setUp() {
@@ -38,32 +40,53 @@ class ReportServiceTest {
     }
 
     @Test
-    @DisplayName("페이징 조회 시 ReportListResponse가 정상적으로 반환되어야 함")
-    void getReportList_returnsReportListResponse() {
+    @DisplayName("페이징 조회 시 ReportSummaryListResponse가 정상적으로 반환되어야 함")
+    void getReportList_returnsReportSummaryListResponse() {
         // given
-        Report report1 = new Report();
-        Report report2 = new Report();
-
         Pageable pageable = PageRequest.of(0, 10);
-        Page<Report> reportPage = new PageImpl<>(List.of(report1, report2));
 
-        // 각각의 ReportResponse에 프로퍼티 세팅
-        ReportResponse response1 = new ReportResponse(1L, 101L, "타입A", "사유1", false, LocalDateTime.now());
-        ReportResponse response2 = new ReportResponse(2L, 102L, "타입B", "사유2", true, LocalDateTime.now());
+        ReportItemResponse response1 =
+            new ReportItemResponse(
+                1L,
+                "타입A",
+                "공고1",
+                "주택명1",
+                LocalDate.of(2026, 2, 15),
+                LocalDate.of(2026, 8, 15),
+                false
+            );
 
-        when(reportRepository.findAll(pageable)).thenReturn(reportPage);
-        when(reportResolveMapper.toResponse(report1)).thenReturn(response1);
-        when(reportResolveMapper.toResponse(report2)).thenReturn(response2);
+        ReportItemResponse response2 =
+            new ReportItemResponse(
+                2L,
+                "타입B",
+                "공고2",
+                "주택명2",
+                LocalDate.of(2026, 3, 15),
+                LocalDate.of(2026, 8, 20),
+                true
+            );
+
+        Page<ReportItemResponse> reportPage =
+            new PageImpl<>(List.of(response1, response2), pageable, 2);
+
+        when(reportRepository.findReportSummaries(pageable))
+            .thenReturn(reportPage);
 
         // when
-        ReportListResponse response = reportService.getReportList(pageable);
+        ReportItemListResponse result =
+            reportService.getReportList(pageable);
 
         // then
-        assertEquals(2, response.reportList().size(), "조회된 Report 개수 확인");
-        assertEquals(2, response.totalCount(), "총 Report 수 확인");
-        assertEquals("타입A", response.reportList().get(0).type(), "첫 번째 Report type 확인");
-        assertEquals("사유2", response.reportList().get(1).reason(), "사유2 확인");
-        verify(reportRepository).findAll(pageable);
+        assertEquals(2, result.reportList().size(), "조회된 Report 개수 확인");
+        assertEquals(2, result.totalCount(), "총 Report 수 확인");
+
+        assertEquals("타입A", result.reportList().get(0).type());
+        assertEquals("공고2", result.reportList().get(1).announceName());
+        assertEquals(LocalDate.of(2026, 2, 15), result.reportList().get(0).startDate());
+        assertEquals(LocalDate.of(2026, 8, 15), result.reportList().get(0).endDate());
+        assertTrue(result.reportList().get(1).resolved());
+        verify(reportRepository).findReportSummaries(pageable);
     }
 
     @Test
@@ -75,19 +98,19 @@ class ReportServiceTest {
 
         when(reportRepository.findById(reportId)).thenReturn(Optional.of(report));
         when(reportRepository.save(report)).thenReturn(report);
-        when(reportResolveMapper.toResponse(report)).thenReturn(
-            new ReportResponse(
+        when(reportMapper.toReportResponse(report)).thenReturn(
+            new AdminReportResponse(
                 1L, 101L, "타입A", "사유1", false, LocalDateTime.now()
             ));
 
         // when
-        ReportResponse response = reportService.resolveReport(reportId);
+        AdminReportResponse response = reportService.resolveReport(reportId);
 
         // then
         assertNotNull(response, "Resolved ReportResponse 확인");
         verify(reportRepository).findById(reportId);
         verify(reportRepository).save(report);
-        verify(reportResolveMapper).toResponse(report);
+        verify(reportMapper).toReportResponse(report);
     }
 
     @Test
@@ -105,6 +128,6 @@ class ReportServiceTest {
         assertEquals(ReportErrorCode.REPORT_NOT_FOUND, exception.getErrorCode(), "에러 코드 확인");
         verify(reportRepository).findById(reportId);
         verify(reportRepository, never()).save(any());
-        verify(reportResolveMapper, never()).toResponse(any());
+        verify(reportMapper, never()).toReportResponse(any());
     }
 }
