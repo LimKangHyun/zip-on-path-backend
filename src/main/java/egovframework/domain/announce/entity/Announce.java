@@ -1,7 +1,10 @@
 package egovframework.domain.announce.entity;
 
+import egovframework.domain.housing.entity.Housing;
 import egovframework.global.entity.BaseEntity;
 import jakarta.persistence.*;
+import java.util.ArrayList;
+import java.util.List;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
@@ -16,20 +19,19 @@ public class Announce extends BaseEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "name")
+    @Column(name = "announce_name")
     private String name;
 
-    @Column(name = "type")
     private String type;
 
-    @Column(name = "organization")
     private String organization;
 
-    @Column(name = "start_date")
     private LocalDate startDate;
 
-    @Column(name = "end_date")
     private LocalDate endDate;
+
+    @OneToMany(mappedBy = "announce", fetch = FetchType.LAZY)
+    private List<Housing> housings = new ArrayList<>();
 
     public Announce(String name, String type, String organization, LocalDate startDate,
         LocalDate endDate) {
