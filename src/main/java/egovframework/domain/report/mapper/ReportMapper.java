@@ -1,14 +1,14 @@
 package egovframework.domain.report.mapper;
 
-import egovframework.domain.report.dto.ReportResponse;
+import egovframework.domain.report.dto.AdminReportResponse;
 import egovframework.domain.report.entity.Report;
 import org.springframework.stereotype.Component;
 
 @Component
-public class ReportResolveMapper {
+public class ReportMapper {
 
-    public ReportResponse toResponse(Report report) {
-        return new ReportResponse(
+    public AdminReportResponse toReportResponse (Report report) {
+        return new AdminReportResponse(
             report.getId(),
             report.getHousingId(),
             report.getType(),

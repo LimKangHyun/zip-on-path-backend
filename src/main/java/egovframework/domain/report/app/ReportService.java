@@ -1,10 +1,11 @@
 package egovframework.domain.report.app;
 
 import egovframework.domain.report.dao.ReportRepository;
-import egovframework.domain.report.dto.ReportListResponse;
-import egovframework.domain.report.dto.ReportResponse;
+import egovframework.domain.report.dto.AdminReportResponse;
+import egovframework.domain.report.dto.ReportItemListResponse;
+import egovframework.domain.report.dto.ReportItemResponse;
 import egovframework.domain.report.entity.Report;
-import egovframework.domain.report.mapper.ReportResolveMapper;
+import egovframework.domain.report.mapper.ReportMapper;
 import egovframework.global.errorcode.CustomException;
 import egovframework.global.errorcode.ReportErrorCode;
 import java.util.List;
@@ -18,20 +19,18 @@ import org.springframework.stereotype.Service;
 public class ReportService {
 
     private final ReportRepository reportRepository;
-    private final ReportResolveMapper reportResolveMapper;
+    private final ReportMapper reportMapper;
 
-    public ReportListResponse getReportList(Pageable pageable) {
+    public ReportItemListResponse getReportList(Pageable pageable) {
 
-        Page<Report> reportPage = reportRepository.findAll(pageable);
+        Page<ReportItemResponse> reportPage = reportRepository.findReportSummaries(pageable);
 
-        List<ReportResponse> responseList = reportPage.getContent().stream()
-            .map(reportResolveMapper::toResponse)
-            .toList();
+        List<ReportItemResponse> reportSummaryList = reportPage.getContent();
 
-        return new ReportListResponse(responseList, reportPage.getTotalElements());
+        return new ReportItemListResponse(reportSummaryList, reportPage.getTotalElements());
     }
 
-    public ReportResponse resolveReport(Long id) {
+    public AdminReportResponse resolveReport(Long id) {
 
         Report report = reportRepository.findById(id)
             .orElseThrow(() -> new CustomException(ReportErrorCode.REPORT_NOT_FOUND));
@@ -40,6 +39,15 @@ public class ReportService {
 
         Report resolvedReport = reportRepository.save(report);
 
-        return reportResolveMapper.toResponse(resolvedReport);
+        return reportMapper.toReportResponse(resolvedReport);
     }
+
+    public AdminReportResponse getReport(Long id) {
+        Report report = reportRepository.findById(id)
+            .orElseThrow(() -> new CustomException(ReportErrorCode.REPORT_NOT_FOUND));
+
+        return reportMapper.toReportResponse(report);
+    }
+
+
 }
