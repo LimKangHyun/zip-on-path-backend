@@ -13,7 +13,6 @@ import egovframework.global.errorcode.CustomException;
 import egovframework.global.errorcode.ReportErrorCode;
 
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -98,10 +97,8 @@ class ReportServiceTest {
 
         when(reportRepository.findById(reportId)).thenReturn(Optional.of(report));
         when(reportRepository.save(report)).thenReturn(report);
-        when(reportMapper.toReportResponse(report)).thenReturn(
-            new AdminReportResponse(
-                1L, 101L, "타입A", "사유1", false, LocalDateTime.now()
-            ));
+        when(reportMapper.toReportResponse(report)).thenReturn(new AdminReportResponse(
+            1L, 101L, "타입A", "사유1", false));
 
         // when
         AdminReportResponse response = reportService.resolveReport(reportId);
