@@ -7,6 +7,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import egovframework.domain.housing.entity.Housing;
 import egovframework.domain.housingDetails.api.HousingDetailsListResponse;
 import egovframework.domain.housingDetails.api.HousingDetailsResponse;
 import egovframework.domain.housingDetails.api.HousingDetailsUpdateRequest;
@@ -14,6 +15,7 @@ import egovframework.domain.housingDetails.api.HousingDetailsUpdateResponse;
 import egovframework.domain.housingDetails.app.HousingDetailsService;
 import egovframework.domain.housingDetails.dao.HousingDetailsRepository;
 import egovframework.domain.housingDetails.entity.HousingDetails;
+import egovframework.domain.housingType.entity.HousingType;
 import egovframework.global.errorcode.CustomException;
 import java.util.List;
 import java.util.Optional;
@@ -39,8 +41,10 @@ public class housingDetailsServiceTest {
     public void getHousingDetailsSuccess() {
         // Given
         Long id = 1L;
+        Housing housing = Housing.builder().id(1L).build();
+        HousingType housingType = HousingType.builder().housing(housing).housingType("테스트타입").build();
         HousingDetails mockHousingDetails = HousingDetails.builder()
-                                                .housingTypeId(1L)
+                                                .housingType(housingType)
                                                 .roomNo(101)
                                                 .roomCount(1)
                                                 .personNumber(1)
@@ -58,8 +62,8 @@ public class housingDetailsServiceTest {
         HousingDetailsResponse housingDetailsResponse = housingDetailsService.getHousingDetails(id);
 
         // Then
-        assertThat(housingDetailsResponse.getHousingTypeId()).isEqualTo(
-            mockHousingDetails.getHousingTypeId());
+        assertThat(housingDetailsResponse.getHousingType().getHousingType()).isEqualTo(
+            mockHousingDetails.getHousingType().getHousingType());
         assertThat(housingDetailsResponse.getRoomNo()).isEqualTo(mockHousingDetails.getRoomNo());
         assertThat(housingDetailsResponse.getFloor()).isEqualTo(mockHousingDetails.getFloor());
         assertThat(housingDetailsResponse.getCommonArea()).isEqualTo(
@@ -100,8 +104,11 @@ public class housingDetailsServiceTest {
     @DisplayName("호실 리스트 정보 조회 테스트 - 성공")
     public void getHousingDetailsList() {
         // Given
+        Housing housing = Housing.builder().id(1L).build();
+        HousingType housingType1 = HousingType.builder().housing(housing).housingType("테스트타입").build();
+        HousingType housingType2 = HousingType.builder().housing(housing).housingType("테스트타입").build();
         HousingDetails housingDetails1 = HousingDetails.builder()
-                                             .housingTypeId(1L)
+                                             .housingType(housingType1)
                                              .roomNo(101)
                                              .personNumber(1)
                                              .exclusiveArea(24.5)
@@ -115,7 +122,7 @@ public class housingDetailsServiceTest {
                                              .build();
 
         HousingDetails housingDetails2 = HousingDetails.builder()
-                                             .housingTypeId(1L)
+                                             .housingType(housingType2)
                                              .roomNo(202)
                                              .personNumber(2)
                                              .exclusiveArea(35.0)
@@ -150,11 +157,13 @@ public class housingDetailsServiceTest {
     public void updateHousingDetailsSuccess() {
         //Given
         Long id = 1L;
+        Housing housing = Housing.builder().id(1L).build();
+        HousingType housingType = HousingType.builder().housing(housing).housingType("테스트타입").build();
         HousingDetailsUpdateRequest housingDetailsUpdateRequest = HousingDetailsUpdateRequest.builder()
                                                                       .roomNo(999)
                                                                       .build();
         HousingDetails existHousingDetails = HousingDetails.builder()
-                                                 .housingTypeId(id)
+                                                 .housingType(housingType)
                                                  .roomNo(101)
                                                  .personNumber(1)
                                                  .exclusiveArea(24.5)
@@ -202,8 +211,10 @@ public class housingDetailsServiceTest {
     public void deleteHousingDetailsSuccess() {
         // Given
         Long id = 1L;
+        Housing housing = Housing.builder().id(1L).build();
+        HousingType housingType = HousingType.builder().housing(housing).housingType("테스트타입").build();
         HousingDetails existHousingDetails = HousingDetails.builder()
-                                                 .housingTypeId(id)
+                                                 .housingType(housingType)
                                                  .roomNo(101)
                                                  .personNumber(1)
                                                  .exclusiveArea(24.5)

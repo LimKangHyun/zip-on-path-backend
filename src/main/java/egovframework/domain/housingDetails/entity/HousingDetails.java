@@ -73,25 +73,14 @@ public class HousingDetails extends BaseEntity {
     private Long thirdFee;
 
     @Builder
-    public HousingDetails(HousingType housingType, Integer roomNo, Integer personNumber,
+
+    public HousingDetails(Long id, HousingType housingType, Integer roomNo, Integer personNumber,
         Double exclusiveArea, Double commonArea, Integer roomCount,
         Integer floor, Boolean hasElevator, String heatingType,
         Long firstDeposit, Long secondDeposit, Long thirdDeposit,
         Long firstFee, Long secondFee, Long thirdFee) {
 
-        // 필수 값 검증 (선택 사항이지만 추천)
-        Assert.notNull(housingType, "housingType은 필수입니다.");
-        Assert.notNull(roomNo, "roomNo 필수입니다.");
-        Assert.notNull(personNumber, "personNumber 필수입니다.");
-        Assert.notNull(exclusiveArea, "exclusiveArea 필수입니다.");
-        Assert.notNull(commonArea, "commonArea 필수입니다.");
-        Assert.notNull(roomCount, "roomCount 필수입니다.");
-        Assert.notNull(floor, "floor 필수입니다.");
-        Assert.notNull(hasElevator, "hasElevator 필수입니다.");
-        Assert.notNull(heatingType, "heatingType 필수입니다.");
-        Assert.notNull(firstDeposit, "firstDeposit 필수입니다.");
-        Assert.notNull(firstFee, "firstFee 필수입니다.");
-
+        this.id = id;
         this.housingType = housingType;
         this.roomNo = roomNo;
         this.personNumber = personNumber;

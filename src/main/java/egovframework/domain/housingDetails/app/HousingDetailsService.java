@@ -1,5 +1,6 @@
 package egovframework.domain.housingDetails.app;
 
+import egovframework.domain.housing.api.HousingFullInformationResponse;
 import egovframework.domain.housingDetails.api.HousingDetailsListResponse;
 import egovframework.domain.housingDetails.api.HousingDetailsResponse;
 import egovframework.domain.housingDetails.api.HousingDetailsUpdateRequest;
@@ -68,4 +69,9 @@ public class HousingDetailsService {
                                                       HousingDetailsErrorCode.HOUSING_NOT_FOUND));
         housingDetailsRepository.delete(deleteHousingDetails);
     }
+
+//    @Transactional(readOnly = true)
+//    public HousingFullInformationResponse getHousingFullInformation(Long housingId) {
+//        return housingRepository.findFullHousingInformationById(housingId);
+//    }
 }

@@ -13,12 +13,13 @@ public class HousingTypeResponse {
 
     private Long id;
     private HousingInfoResponse housing;
-    private HousingType housingType;
+    private String housingType;
 
     public static HousingTypeResponse from(HousingType housingType){
         return HousingTypeResponse.builder()
                    .id(housingType.getId())
                    .housing(HousingInfoResponse.from(housingType.getHousing()))
+                   .housingType(housingType.getHousingType())
                    .build();
     }
 }

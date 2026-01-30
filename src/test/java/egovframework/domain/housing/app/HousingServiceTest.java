@@ -1,14 +1,29 @@
 package egovframework.domain.housing.app;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.any;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
 import egovframework.domain.housing.api.FeatureCollectionResponse;
 import egovframework.domain.housing.api.HousingAddrResponse;
 import egovframework.domain.housing.api.HousingInfoResponse;
+import egovframework.domain.housing.api.HousingInitResponse;
 import egovframework.domain.housing.api.HousingUpdateRequest;
 import egovframework.domain.housing.dao.HousingRepository;
 import egovframework.domain.housing.entity.Housing;
+import egovframework.domain.housingDetails.dao.HousingDetailsRepository;
+import egovframework.domain.housingDetails.entity.HousingDetails;
+import egovframework.domain.housingType.dao.HousingTypeRepository;
+import egovframework.domain.housingType.entity.HousingType;
 import egovframework.global.errorcode.CustomException;
-import org.junit.jupiter.api.Test;
+import java.util.List;
+import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.locationtech.jts.geom.Coordinate;
 import org.locationtech.jts.geom.GeometryFactory;
@@ -17,13 +32,6 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.util.List;
-import java.util.Optional;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.Mockito.*;
-
 @ExtendWith(MockitoExtension.class)
 public class HousingServiceTest {
 
@@ -31,6 +39,10 @@ public class HousingServiceTest {
     private HousingService housingService;
     @Mock
     private HousingRepository housingRepository;
+    @Mock
+    private HousingDetailsRepository housingDetailsRepository;
+    @Mock
+    private HousingTypeRepository housingTypeRepository;
 
     @Test
     @DisplayName("주택 위치 리스트 조회 테스트 - 성공")
@@ -102,13 +114,14 @@ public class HousingServiceTest {
                                       .name("before name")
                                       .build();
         HousingUpdateRequest housingUpdateRequest = HousingUpdateRequest.builder()
-                                                .id(id)
-                                                .name("new name")
-                                                .build();
+                                                        .id(id)
+                                                        .name("new name")
+                                                        .build();
         when(housingRepository.findById(id)).thenReturn(Optional.of(existingHousing));
 
         // When
-        HousingInfoResponse resultHousingInfoDto = housingService.updateHouseInfo(housingUpdateRequest);
+        HousingInfoResponse resultHousingInfoDto = housingService.updateHouseInfo(
+            housingUpdateRequest);
 
         // Then
         assertThat(resultHousingInfoDto.getName()).isEqualTo("new name");
@@ -122,9 +135,9 @@ public class HousingServiceTest {
     public void updateHousingFailure() {
         // Given
         HousingUpdateRequest housingUpdateRequest = HousingUpdateRequest.builder()
-                                                .id(1L)
-                                                .name("after name")
-                                                .build();
+                                                        .id(1L)
+                                                        .name("after name")
+                                                        .build();
         when(housingRepository.findById(housingUpdateRequest.getId())).thenReturn(Optional.empty());
         // When & Then
         assertThatThrownBy(() -> {
@@ -177,7 +190,7 @@ public class HousingServiceTest {
 
     @Test
     @DisplayName("주택 리스트 GeoJSON 조회 테스트 - 성공")
-    public void getFeatureCollectionSuccess(){
+    public void getFeatureCollectionSuccess() {
         // Given
         GeometryFactory factory = new GeometryFactory(new PrecisionModel(), 4326);
 
@@ -206,9 +219,37 @@ public class HousingServiceTest {
             .isEqualTo("서초 청년 매입임대");
         assertThat(featureCollectionResponse.getFeatures().get(1).getProperties().get("name"))
             .isEqualTo("성수동 사회주택");
-        assertThat(featureCollectionResponse.getProperties()).containsEntry("name", "임대 주택 포인트 레이어");
+        assertThat(featureCollectionResponse.getProperties()).containsEntry("name",
+            "임대 주택 포인트 레이어");
 
         // Verify
         verify(housingRepository, times(1)).findAll();
+    }
+
+    @Test
+    @DisplayName("초기 주택 정보 전송 테스트 - 성공")
+    public void getHousingInitInfoSuccess() {
+        //Given
+        Housing housing = Housing.builder().id(1L).name("test-housing").build();
+        HousingType housingType1 = HousingType.builder().housing(housing).housingType("test-type1")
+                                      .build();
+        HousingType housingType2 = HousingType.builder().housing(housing).housingType("test-type2").build();
+        List<HousingType> housingTypeList = List.of(housingType1, housingType2);
+        HousingDetails housingDetails = HousingDetails.builder()
+                                            .id(1L)
+                                            .housingType(housingType1)
+                                            .build();
+        when(housingRepository.findById(housing.getId())).thenReturn(Optional.of(housing));
+        when(housingTypeRepository.findAllByHousingIdOrderByIdDesc(housing.getId())).thenReturn(housingTypeList);
+        when(housingDetailsRepository.findTopByHousingTypeOrderByIdDesc(housingType1)).thenReturn(
+            Optional.of(housingDetails));
+        //When
+        HousingInitResponse housingInitResponse = housingService.getHousingInitInfo(housing.getId());
+
+        //Then
+        assertThat(housingInitResponse).isNotNull();
+        assertThat(housingInitResponse.getHousingId()).isEqualTo(housing.getId());
+        assertThat(housingInitResponse.getTypeList().size()).isEqualTo(housingTypeList.size());
+        assertThat(housingInitResponse.getDefaultDetails().getId()).isEqualTo(housingDetails.getId());
     }
 }

@@ -1,6 +1,7 @@
 package egovframework.domain.housing.api;
 
 import egovframework.domain.housing.app.HousingService;
+import egovframework.domain.housingDetails.app.HousingDetailsService;
 import jakarta.validation.Valid;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -19,6 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class HousingController {
 
     private final HousingService housingService;
+    private final HousingDetailsService housingDetailsService;
 
     @GetMapping("/point-layer")
     public ResponseEntity<FeatureCollectionResponse> getHousingGeoJsonList(){
@@ -55,5 +57,12 @@ public class HousingController {
         return ResponseEntity
                    .noContent()
                    .build();
+    }
+
+    @GetMapping("/full-housing-information/{id}")
+    public ResponseEntity<HousingInitResponse> getHousingFullInformation(@PathVariable Long id) {
+        return ResponseEntity
+                   .ok()
+                   .body(housingService.getHousingInitInfo(id));
     }
 }
