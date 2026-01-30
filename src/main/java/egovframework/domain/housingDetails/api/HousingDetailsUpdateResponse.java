@@ -1,6 +1,8 @@
 package egovframework.domain.housingDetails.api;
 
 import egovframework.domain.housingDetails.entity.HousingDetails;
+import egovframework.domain.housingType.api.HousingTypeResponse;
+import egovframework.domain.housingType.entity.HousingType;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -15,7 +17,7 @@ public class HousingDetailsUpdateResponse {
 
     private Long id;
 
-    private Long housingTypeId;
+    private HousingTypeResponse housingType;
 
     private Integer roomNo;
 
@@ -36,7 +38,7 @@ public class HousingDetailsUpdateResponse {
     private Long firstDeposit;
 
     private Long secondDeposit;
-    
+
     private Long thirdDeposit;
 
     private Long firstFee;
@@ -48,7 +50,7 @@ public class HousingDetailsUpdateResponse {
     public static HousingDetailsUpdateResponse from(HousingDetails housingDetails) {
         return HousingDetailsUpdateResponse.builder()
                    .id(housingDetails.getId())
-                   .housingTypeId(housingDetails.getHousingTypeId())
+                   .housingType(HousingTypeResponse.from(housingDetails.getHousingType()))
                    .roomNo(housingDetails.getRoomNo())
                    .personNumber(housingDetails.getPersonNumber())
                    .exclusiveArea(housingDetails.getExclusiveArea())

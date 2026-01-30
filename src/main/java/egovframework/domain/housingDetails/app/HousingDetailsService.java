@@ -6,8 +6,11 @@ import egovframework.domain.housingDetails.api.HousingDetailsUpdateRequest;
 import egovframework.domain.housingDetails.api.HousingDetailsUpdateResponse;
 import egovframework.domain.housingDetails.dao.HousingDetailsRepository;
 import egovframework.domain.housingDetails.entity.HousingDetails;
+import egovframework.domain.housingType.dao.HousingTypeRepository;
+import egovframework.domain.housingType.entity.HousingType;
 import egovframework.global.errorcode.CustomException;
 import egovframework.global.errorcode.HousingDetailsErrorCode;
+import egovframework.global.errorcode.HousingTypeErrorCode;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -19,6 +22,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class HousingDetailsService {
 
     private final HousingDetailsRepository housingDetailsRepository;
+    private final HousingTypeRepository housingTypeRepository;
 
     @Transactional(readOnly = true)
     public HousingDetailsResponse getHousingDetails(Long id) {
@@ -44,11 +48,17 @@ public class HousingDetailsService {
     }
 
     public HousingDetailsUpdateResponse updateHousingDetails(Long id,
-        HousingDetailsUpdateRequest housingDetailsPutRequest) {
+        HousingDetailsUpdateRequest housingDetailsUpdateRequest) {
         HousingDetails housingDetails = housingDetailsRepository.findById(id).orElseThrow(() -> {
             throw new CustomException(HousingDetailsErrorCode.HOUSING_NOT_FOUND);
         });
-        return HousingDetailsUpdateResponse.from(housingDetails.update(housingDetailsPutRequest));
+        housingDetails.update(housingDetailsUpdateRequest);
+        if(housingDetailsUpdateRequest.getHousingTypeId() != null) {
+            HousingType updateHousingType =  housingTypeRepository.findById(
+                housingDetailsUpdateRequest.getHousingTypeId()).orElseThrow(() -> new CustomException(
+                HousingTypeErrorCode.HOUSING_TYPE_NOT_FOUND));
+        }
+        return HousingDetailsUpdateResponse.from(housingDetails);
     }
 
 

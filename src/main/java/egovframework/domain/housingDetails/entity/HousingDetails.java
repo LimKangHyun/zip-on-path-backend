@@ -1,13 +1,16 @@
 package egovframework.domain.housingDetails.entity;
 
 import egovframework.domain.housingDetails.api.HousingDetailsUpdateRequest;
+import egovframework.domain.housingType.entity.HousingType;
 import egovframework.global.entity.BaseEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.validation.constraints.NotNull;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;
@@ -19,49 +22,13 @@ import org.springframework.util.Assert;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class HousingDetails extends BaseEntity {
 
-    @Builder
-    public HousingDetails(Long housingTypeId, Integer roomNo, Integer personNumber,
-        Double exclusiveArea, Double commonArea, Integer roomCount,
-        Integer floor, Boolean hasElevator, String heatingType,
-        Long firstDeposit, Long secondDeposit, Long thirdDeposit,
-        Long firstFee, Long secondFee, Long thirdFee) {
-
-        // 필수 값 검증 (선택 사항이지만 추천)
-        Assert.notNull(housingTypeId, "housingTypeId 필수입니다.");
-        Assert.notNull(roomNo, "roomNo 필수입니다.");
-        Assert.notNull(personNumber, "personNumber 필수입니다.");
-        Assert.notNull(exclusiveArea, "exclusiveArea 필수입니다.");
-        Assert.notNull(commonArea, "commonArea 필수입니다.");
-        Assert.notNull(roomCount, "roomCount 필수입니다.");
-        Assert.notNull(floor, "floor 필수입니다.");
-        Assert.notNull(hasElevator, "hasElevator 필수입니다.");
-        Assert.notNull(heatingType, "heatingType 필수입니다.");
-        Assert.notNull(firstDeposit, "firstDeposit 필수입니다.");
-        Assert.notNull(firstFee, "firstFee 필수입니다.");
-
-        this.housingTypeId = housingTypeId;
-        this.roomNo = roomNo;
-        this.personNumber = personNumber;
-        this.exclusiveArea = exclusiveArea;
-        this.commonArea = commonArea;
-        this.roomCount = roomCount;
-        this.floor = floor;
-        this.hasElevator = hasElevator;
-        this.heatingType = heatingType;
-        this.firstDeposit = firstDeposit;
-        this.secondDeposit = secondDeposit;
-        this.thirdDeposit = thirdDeposit;
-        this.firstFee = firstFee;
-        this.secondFee = secondFee;
-        this.thirdFee = thirdFee;
-    }
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "housing_type_id", nullable = false)
-    private Long housingTypeId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "housing_type_id")
+    private HousingType housingType;
 
     @Column(name = "room_no", nullable = false)
     private Integer roomNo;
@@ -105,10 +72,44 @@ public class HousingDetails extends BaseEntity {
     @Column(name = "third_fee")
     private Long thirdFee;
 
+    @Builder
+    public HousingDetails(HousingType housingType, Integer roomNo, Integer personNumber,
+        Double exclusiveArea, Double commonArea, Integer roomCount,
+        Integer floor, Boolean hasElevator, String heatingType,
+        Long firstDeposit, Long secondDeposit, Long thirdDeposit,
+        Long firstFee, Long secondFee, Long thirdFee) {
+
+        // 필수 값 검증 (선택 사항이지만 추천)
+        Assert.notNull(housingType, "housingType은 필수입니다.");
+        Assert.notNull(roomNo, "roomNo 필수입니다.");
+        Assert.notNull(personNumber, "personNumber 필수입니다.");
+        Assert.notNull(exclusiveArea, "exclusiveArea 필수입니다.");
+        Assert.notNull(commonArea, "commonArea 필수입니다.");
+        Assert.notNull(roomCount, "roomCount 필수입니다.");
+        Assert.notNull(floor, "floor 필수입니다.");
+        Assert.notNull(hasElevator, "hasElevator 필수입니다.");
+        Assert.notNull(heatingType, "heatingType 필수입니다.");
+        Assert.notNull(firstDeposit, "firstDeposit 필수입니다.");
+        Assert.notNull(firstFee, "firstFee 필수입니다.");
+
+        this.housingType = housingType;
+        this.roomNo = roomNo;
+        this.personNumber = personNumber;
+        this.exclusiveArea = exclusiveArea;
+        this.commonArea = commonArea;
+        this.roomCount = roomCount;
+        this.floor = floor;
+        this.hasElevator = hasElevator;
+        this.heatingType = heatingType;
+        this.firstDeposit = firstDeposit;
+        this.secondDeposit = secondDeposit;
+        this.thirdDeposit = thirdDeposit;
+        this.firstFee = firstFee;
+        this.secondFee = secondFee;
+        this.thirdFee = thirdFee;
+    }
+
     public HousingDetails update(HousingDetailsUpdateRequest housingDetailsPutRequest) {
-        if (housingDetailsPutRequest.getHousingTypeId() != null) {
-            this.housingTypeId = housingDetailsPutRequest.getHousingTypeId();
-        }
         if (housingDetailsPutRequest.getRoomNo() != null) {
             this.roomNo = housingDetailsPutRequest.getRoomNo();
         }
@@ -142,6 +143,12 @@ public class HousingDetails extends BaseEntity {
         if (housingDetailsPutRequest.getThirdFee() != null) {
             this.thirdFee = housingDetailsPutRequest.getThirdFee();
         }
+        return this;
+    }
+
+
+    public HousingDetails changeHousingType(HousingType housingType) {
+        this.housingType = housingType;
         return this;
     }
 }
