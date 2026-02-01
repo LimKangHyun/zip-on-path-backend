@@ -1,5 +1,7 @@
 package egovframework.domain.housing.app;
 
+import egovframework.domain.facility.entity.Facility;
+import egovframework.domain.housing.api.FacilityFilterRequest;
 import egovframework.domain.housing.api.FeatureCollectionResponse;
 import egovframework.domain.housing.api.HousingAddrResponse;
 import egovframework.domain.housing.api.HousingInfoResponse;
@@ -18,6 +20,7 @@ import egovframework.global.errorcode.HousingDetailsErrorCode;
 import egovframework.global.errorcode.HousingErrorCode;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import org.locationtech.jts.geom.Coordinate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -60,6 +63,34 @@ public class HousingService {
         return HousingInfoResponse.from(housing);
     }
 
+    @Transactional
+    public FeatureCollectionResponse getFacilityFilterHousing(
+        FacilityFilterRequest facilityFilterRequest) {
+
+        List<String> categories = facilityFilterRequest.getFacilityCategory();
+        List<Housing> housings = housingRepository
+                                     .findByRoadAddrContaining(
+                                         facilityFilterRequest.getDistrict());
+
+        List<PointGeometryResponse> features =
+            housings.stream()
+                .filter(house -> {
+                    int FacilityNumInHousingBuffer =
+                        housingRepository.existsByFacilityFilter( // 이 메서드 만들어야 됨 공간분서깅ㅁ
+                            house.getPointX(),
+                            house.getPointY(),
+                            categories,
+                            facilityFilterRequest.getRadius()
+                        );
+                    return FacilityNumInHousingBuffer == categories.size();
+
+                })
+                .map(house -> PointGeometryResponse.from(house))
+                .toList();
+        return FeatureCollectionResponse.of(features, "편의시설 필터링된 주택 레이어");
+    }
+
+    @Transactional
     public HousingInfoResponse updateHouseInfo(HousingUpdateRequest housingUpdateRequest) {
         Housing housing = housingRepository
                               .findById(housingUpdateRequest.getId())

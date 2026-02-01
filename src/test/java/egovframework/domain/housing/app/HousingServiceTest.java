@@ -7,7 +7,10 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
-
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.eq;
+import egovframework.domain.housing.api.FacilityFilterRequest;
 import egovframework.domain.housing.api.FeatureCollectionResponse;
 import egovframework.domain.housing.api.HousingAddrResponse;
 import egovframework.domain.housing.api.HousingInfoResponse;
@@ -102,6 +105,36 @@ public class HousingServiceTest {
             .hasMessageContaining("해당 주택 정보가 존재하지 않습니다.");
         //Verify
         verify(housingRepository).findById(findId);
+    }
+
+    @Test
+    @DisplayName("편의시설 필터링 주택 조회 테스트")
+    public void getFacilityFilterHousingSuccess() {
+        GeometryFactory factory = new GeometryFactory(new PrecisionModel(), 5186);
+
+        //Given
+        Housing house = Housing.builder()
+                            .id(1L)
+                            .name("테스트 주택")
+                            .roadAddr("서울특별시 구로구")
+                            .point(factory.createPoint(new Coordinate(190520.0, 442650.0)))
+                            .build();
+
+        FacilityFilterRequest request = FacilityFilterRequest.builder()
+                                            .district("구로구")
+                                            .facilityCategory(List.of("편의점", "약국"))
+                                            .radius(500)
+                                            .build();
+
+        when(housingRepository.findByRoadAddrContaining("구로구")).thenReturn(List.of(house));
+        when(housingRepository.existsByFacilityFilter(eq(190520.0), eq(442650.0), anyList(), anyInt()))
+            .thenReturn(2);
+
+        // When
+        FeatureCollectionResponse result = housingService.getFacilityFilterHousing(request);
+
+        // Then
+        assertThat(result.getFeatures().size()).isEqualTo(1);
     }
 
     @Test
