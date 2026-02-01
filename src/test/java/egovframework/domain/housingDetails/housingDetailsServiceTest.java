@@ -15,6 +15,7 @@ import egovframework.domain.housingDetails.api.HousingDetailsUpdateResponse;
 import egovframework.domain.housingDetails.app.HousingDetailsService;
 import egovframework.domain.housingDetails.dao.HousingDetailsRepository;
 import egovframework.domain.housingDetails.entity.HousingDetails;
+import egovframework.domain.housingType.dao.HousingTypeRepository;
 import egovframework.domain.housingType.entity.HousingType;
 import egovframework.global.errorcode.CustomException;
 import java.util.List;
@@ -28,11 +29,12 @@ import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 @ExtendWith(MockitoExtension.class)
-
 public class housingDetailsServiceTest {
 
     @InjectMocks
     private HousingDetailsService housingDetailsService;
+    @Mock
+    private HousingTypeRepository housingTypeRepository;
     @Mock
     private HousingDetailsRepository housingDetailsRepository;
 
@@ -251,5 +253,56 @@ public class housingDetailsServiceTest {
         //Verify
         verify(housingDetailsRepository).findById(nonExistId);
         verify(housingDetailsRepository, never()).delete(any());
+    }
+
+    @Test
+    @DisplayName("주택 타입에 따른 호실 리스트 조회 - 성공")
+    public void getHousingDetailsByHousingTypeSuccess() {
+        Long housingTypeId = 1L;
+        HousingType housingType = HousingType.builder()
+                                      .id(housingTypeId)
+                                      .housing(Housing.builder().id(1L).name("테스트집").build())
+                                      .housingType("테스트타입")
+                                      .build();
+        when(housingTypeRepository.findById(housingTypeId)).thenReturn(Optional.ofNullable(housingType));
+        when(housingDetailsRepository.findByHousingType(housingType)).thenReturn(List.of(
+            HousingDetails.builder()
+                .housingType(housingType)
+                .roomNo(101)
+                .personNumber(1)
+                .exclusiveArea(24.5)
+                .commonArea(10.2)
+                .roomCount(1)
+                .floor(1)
+                .hasElevator(true)
+                .heatingType("도시가스")
+                .firstDeposit(10000000L)
+                .firstFee(300000L)
+                .build(),
+            HousingDetails.builder()
+                .housingType(housingType)
+                .roomNo(202)
+                .personNumber(2)
+                .exclusiveArea(35.0)
+                .commonArea(15.5)
+                .roomCount(2)
+                .floor(2)
+                .hasElevator(true)
+                .heatingType("지역난방")
+                .firstDeposit(20000000L)
+                .firstFee(450000L)
+                .build()));
+
+        //when
+        HousingDetailsListResponse housingDetailsListResponse = housingDetailsService.getHousingDetailsByHousingType(housingTypeId);
+
+        //Then
+        assertThat(housingDetailsListResponse.getHousingDetailsInfoResponseList()).isNotNull();
+        assertThat(housingDetailsListResponse.getHousingDetailsInfoResponseList().size()).isEqualTo(2);
+        assertThat(housingDetailsListResponse.getHousingDetailsInfoResponseList().get(0).getHousingType().getHousingType()).isEqualTo(housingType.getHousingType());
+        assertThat(housingDetailsListResponse.getHousingDetailsInfoResponseList().get(0).getRoomNo()).isEqualTo(101);
+        assertThat(housingDetailsListResponse.getHousingDetailsInfoResponseList().get(1).getHousingType().getHousingType()).isEqualTo(housingType.getHousingType());
+        assertThat(housingDetailsListResponse.getHousingDetailsInfoResponseList().get(1).getRoomNo()).isEqualTo(202);
+
     }
 }

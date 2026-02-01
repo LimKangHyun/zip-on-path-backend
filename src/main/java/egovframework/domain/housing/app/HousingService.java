@@ -119,19 +119,23 @@ public class HousingService {
                                                                                   housingType -> HousingTypeSummaryResponse.from(
                                                                                       housingType))
                                                                               .toList();
-        HousingDetailsResponse defaultDetail = null;
+        List<HousingDetailsResponse> defaultDetailList = null;
         if (!types.isEmpty()) {
             // 가장 최신 Type (리스트의 0번째가 ID가 제일 높음)
             HousingType latestType = types.get(0);
 
             // 그 Type에 속한 상세 정보 중 가장 최신 것 조회 (혹은 전체 리스트)
-            defaultDetail = HousingDetailsResponse
-                                .from(housingDetailsRepository
-                                          .findTopByHousingTypeOrderByIdDesc(latestType)
-                                          .orElseThrow(() -> new CustomException(
-                                              HousingDetailsErrorCode.HOUSING_NOT_FOUND)));
+//            defaultDetail = HousingDetailsResponse
+//                                .from(housingDetailsRepository
+//                                          .findTopByHousingTypeOrderByIdDesc(latestType)
+//                                          .orElseThrow(() -> new CustomException(
+//                                              HousingDetailsErrorCode.HOUSING_NOT_FOUND)));
+            defaultDetailList = housingDetailsRepository.findByHousingType(latestType)
+                                    .stream()
+                                    .map((housingDetails) -> HousingDetailsResponse.from(housingDetails))
+                                    .toList();
         }
         return new HousingInitResponse
-                   (housing, housingTypeSummaryResponseList, defaultDetail);
+                   (housing, housingTypeSummaryResponseList, defaultDetailList);
     }
 }

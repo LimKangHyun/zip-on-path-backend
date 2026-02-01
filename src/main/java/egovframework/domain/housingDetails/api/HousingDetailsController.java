@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -25,7 +26,7 @@ public class HousingDetailsController {
         return ResponseEntity.ok(housingDetailsReponse);
     }
 
-    @GetMapping()
+    @GetMapping
     public ResponseEntity<HousingDetailsListResponse> getHousingDetailsList() {
         HousingDetailsListResponse housingDetailsListResponse = housingDetailsService.getHousingDetailsList();
         return ResponseEntity.ok(housingDetailsListResponse);
@@ -43,5 +44,11 @@ public class HousingDetailsController {
     public ResponseEntity<Void> deleteHousingDetails(@PathVariable Long id) {
         housingDetailsService.deleteHousingDetails(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping(params = "housingTypeId")
+    public ResponseEntity<HousingDetailsListResponse> getHousingDetailsByHousingType(@RequestParam Long housingTypeId) {
+        HousingDetailsListResponse housingDetailsList = housingDetailsService.getHousingDetailsByHousingType(housingTypeId);
+        return ResponseEntity.ok(housingDetailsList);
     }
 }

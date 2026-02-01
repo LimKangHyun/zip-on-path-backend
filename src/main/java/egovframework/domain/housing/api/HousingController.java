@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -68,10 +69,10 @@ public class HousingController {
                    .build();
     }
 
-    @GetMapping("/full-housing-information/{id}")
-    public ResponseEntity<HousingInitResponse> getHousingFullInformation(@PathVariable Long id) {
+    @GetMapping("/full-housing-information")
+    public ResponseEntity<HousingInitResponse> getHousingFullInformation(@RequestParam Long housingId) {
         return ResponseEntity
                    .ok()
-                   .body(housingService.getHousingInitInfo(id));
+                   .body(housingService.getHousingInitInfo(housingId));
     }
 }

@@ -70,8 +70,15 @@ public class HousingDetailsService {
         housingDetailsRepository.delete(deleteHousingDetails);
     }
 
-//    @Transactional(readOnly = true)
-//    public HousingFullInformationResponse getHousingFullInformation(Long housingId) {
-//        return housingRepository.findFullHousingInformationById(housingId);
-//    }
+
+    @Transactional(readOnly = true)
+    public HousingDetailsListResponse getHousingDetailsByHousingType(Long housingTypeId) {
+        HousingType housingType = housingTypeRepository.findById(housingTypeId)
+                                      .orElseThrow(()-> new CustomException(HousingTypeErrorCode.HOUSING_TYPE_NOT_FOUND));
+
+        return HousingDetailsListResponse.from(housingDetailsRepository.findByHousingType(housingType)
+                                                   .stream()
+                                                   .map(housingDetails -> HousingDetailsResponse.from(housingDetails))
+                                                   .toList());
+    }
 }

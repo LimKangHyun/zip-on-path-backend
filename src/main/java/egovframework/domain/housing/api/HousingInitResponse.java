@@ -17,14 +17,14 @@ public class HousingInitResponse {
 
     private List<HousingTypeSummaryResponse> typeList;
 
-    private HousingDetailsResponse defaultDetails;
+    private List<HousingDetailsResponse> defaultDetailsList;
 
     @Builder
-    public HousingInitResponse(Housing housing, List<HousingTypeSummaryResponse> types, HousingDetailsResponse defaultDetails) {
+    public HousingInitResponse(Housing housing, List<HousingTypeSummaryResponse> types, List<HousingDetailsResponse> defaultDetailsList) {
         this.housingId = housing.getId();
         this.housingName = housing.getName();
         this.roadAddr = housing.getRoadAddr();
         this.typeList = types;
-        this.defaultDetails = defaultDetails;
+        this.defaultDetailsList = defaultDetailsList;
     }
 }

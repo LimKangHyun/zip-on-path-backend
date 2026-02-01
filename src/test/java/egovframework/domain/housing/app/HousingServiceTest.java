@@ -274,8 +274,7 @@ public class HousingServiceTest {
                                             .build();
         when(housingRepository.findById(housing.getId())).thenReturn(Optional.of(housing));
         when(housingTypeRepository.findAllByHousingIdOrderByIdDesc(housing.getId())).thenReturn(housingTypeList);
-        when(housingDetailsRepository.findTopByHousingTypeOrderByIdDesc(housingType1)).thenReturn(
-            Optional.of(housingDetails));
+        when(housingDetailsRepository.findByHousingType(housingType1)).thenReturn(List.of(housingDetails));
         //When
         HousingInitResponse housingInitResponse = housingService.getHousingInitInfo(housing.getId());
 
@@ -283,6 +282,8 @@ public class HousingServiceTest {
         assertThat(housingInitResponse).isNotNull();
         assertThat(housingInitResponse.getHousingId()).isEqualTo(housing.getId());
         assertThat(housingInitResponse.getTypeList().size()).isEqualTo(housingTypeList.size());
-        assertThat(housingInitResponse.getDefaultDetails().getId()).isEqualTo(housingDetails.getId());
+        assertThat(housingInitResponse.getDefaultDetailsList().size()).isEqualTo(1);
+        assertThat(housingInitResponse.getDefaultDetailsList().get(0).getId()).isEqualTo(1L);
+        assertThat(housingInitResponse.getDefaultDetailsList().get(0).getHousingType().getHousingType()).isEqualTo("test-type1");
     }
 }
