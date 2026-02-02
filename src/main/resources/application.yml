@@ -3,7 +3,6 @@ server:
 
 spring:
   main:
-    # 동일한 Bean이 여러 개 존재할 경우 덮어쓰기를 허용
     allow-bean-definition-overriding: true
 
   config:
@@ -12,7 +11,7 @@ spring:
   jpa:
     open-in-view: false
     hibernate:
-      ddl-auto: create-drop   # 필요에 따라 create, validate 등으로 변경 가능
+      ddl-auto: create-drop
       properties:
         hibernate:
           format_sql: true
