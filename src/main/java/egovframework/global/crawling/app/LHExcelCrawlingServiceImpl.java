@@ -27,15 +27,11 @@ public class LHExcelCrawlingServiceImpl implements ExcelCrawlingService {
 
     @Override
     public void crawl(Long announceCode) {
-        System.out.println("🚀 [LHExcelCrawlingService] crawl 시작");
-
         try {
-            System.out.println("📁 excel 디렉토리 생성 시작");
             Path excelDir = Files.createDirectories(
                 SaveDirUtil.build("excel", CrawlingSource.LH_EXCEL)
             );
             ExcelFileInfo excelInfo = crawlLastLH(announceCode);
-            System.out.println("📄 crawlLastLH 결과 = " + excelInfo);
 
             Path savedPath = downloadExcelFile(excelInfo, excelDir);
 
