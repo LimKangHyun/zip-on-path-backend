@@ -12,7 +12,6 @@ import egovframework.domain.report.mapper.ReportMapper;
 import egovframework.global.errorcode.CustomException;
 import egovframework.global.errorcode.HousingErrorCode;
 import egovframework.global.errorcode.ReportErrorCode;
-import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -27,12 +26,8 @@ public class ReportService {
     private final ReportMapper reportMapper;
 
     public ReportItemListResponse getReportList(Pageable pageable) {
-
         Page<ReportItemResponse> reportPage = reportRepository.findReportSummaries(pageable);
-
-        List<ReportItemResponse> reportSummaryList = reportPage.getContent();
-
-        return new ReportItemListResponse(reportSummaryList, reportPage.getTotalElements());
+        return ReportItemListResponse.fromPage(reportPage);
     }
 
     public AdminReportResponse resolveReport(Long id) {
@@ -61,7 +56,7 @@ public class ReportService {
             reportHousing = housingRepository.findById(reportPostRequest.getHousingId())
                 .orElseThrow(() -> new CustomException(HousingErrorCode.HOUSING_NOT_FOUND));
         }
-        Report report = new Report(reportHousing, reportPostRequest.getType(), reportPostRequest.getReason());
+        Report report = new Report(reportHousing, reportPostRequest.getType(), reportPostRequest.isResolved(), reportPostRequest.getReason());
         Report savedReport = reportRepository.save(report);
         return savedReport.getId();
     }
