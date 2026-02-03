@@ -1,12 +1,16 @@
 package egovframework.domain.report.app;
 
+import egovframework.domain.housing.dao.HousingRepository;
+import egovframework.domain.housing.entity.Housing;
 import egovframework.domain.report.dao.ReportRepository;
 import egovframework.domain.report.dto.AdminReportResponse;
 import egovframework.domain.report.dto.ReportItemListResponse;
 import egovframework.domain.report.dto.ReportItemResponse;
+import egovframework.domain.report.dto.ReportPostRequest;
 import egovframework.domain.report.entity.Report;
 import egovframework.domain.report.mapper.ReportMapper;
 import egovframework.global.errorcode.CustomException;
+import egovframework.global.errorcode.HousingErrorCode;
 import egovframework.global.errorcode.ReportErrorCode;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -19,6 +23,7 @@ import org.springframework.stereotype.Service;
 public class ReportService {
 
     private final ReportRepository reportRepository;
+    private final HousingRepository housingRepository;
     private final ReportMapper reportMapper;
 
     public ReportItemListResponse getReportList(Pageable pageable) {
@@ -50,4 +55,14 @@ public class ReportService {
     }
 
 
+    public Long createReport(ReportPostRequest reportPostRequest) {
+        Housing reportHousing = null;
+        if(reportPostRequest.getType().equals("info")) {
+            reportHousing = housingRepository.findById(reportPostRequest.getHousingId())
+                .orElseThrow(() -> new CustomException(HousingErrorCode.HOUSING_NOT_FOUND));
+        }
+        Report report = new Report(reportHousing, reportPostRequest.getType(), reportPostRequest.getReason());
+        Report savedReport = reportRepository.save(report);
+        return savedReport.getId();
+    }
 }

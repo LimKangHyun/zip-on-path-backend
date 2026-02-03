@@ -13,6 +13,8 @@ public class HousingInitResponse {
     private Long housingId;
     private String housingName;
     private String roadAddr;
+    private double x;
+    private double y;
 
     private List<HousingTypeSummaryResponse> typeList;
 
@@ -23,6 +25,8 @@ public class HousingInitResponse {
         this.housingId = housing.getId();
         this.housingName = housing.getName();
         this.roadAddr = housing.getRoadAddr();
+        this.x = housing.getPointX();
+        this.y = housing.getPointY();
         this.typeList = types;
         this.defaultDetailsList = defaultDetailsList;
     }
