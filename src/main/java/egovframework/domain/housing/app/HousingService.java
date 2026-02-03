@@ -130,13 +130,6 @@ public class HousingService {
         if (!types.isEmpty()) {
 
             HousingType latestType = types.get(0);
-
-            // 그 Type에 속한 상세 정보 중 가장 최신 것 조회 (혹은 전체 리스트)
-//            defaultDetail = HousingDetailsResponse
-//                                .from(housingDetailsRepository
-//                                          .findTopByHousingTypeOrderByIdDesc(latestType)
-//                                          .orElseThrow(() -> new CustomException(
-//                                              HousingDetailsErrorCode.HOUSING_NOT_FOUND)));
             defaultDetailList = housingDetailsRepository.findByHousingType(latestType)
                                     .stream()
                                     .map((housingDetails) -> HousingDetailsResponse.from(housingDetails))

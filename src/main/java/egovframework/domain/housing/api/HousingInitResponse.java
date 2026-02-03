@@ -4,7 +4,6 @@ import egovframework.domain.housing.entity.Housing;
 import egovframework.domain.housingDetails.api.HousingDetailsResponse;
 import egovframework.domain.housingType.api.HousingTypeSummaryResponse;
 import java.util.List;
-import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;
 

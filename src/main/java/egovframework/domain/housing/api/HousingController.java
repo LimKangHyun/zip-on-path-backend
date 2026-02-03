@@ -22,7 +22,6 @@ import org.springframework.web.bind.annotation.RestController;
 public class HousingController {
 
     private final HousingService housingService;
-    private final HousingDetailsService housingDetailsService;
 
     @GetMapping("/point-layer")
     public ResponseEntity<FeatureCollectionResponse> getHousingGeoJsonList(){
