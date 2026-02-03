@@ -15,7 +15,7 @@ public class SHCsvToTableListener {
 
     private final SHCsvImportServiceImpl shCsvToTableParser;
 
-    @Transactional(rollbackFor = Exception.class) //이건 뭔지
+    @Transactional(rollbackFor = Exception.class)
     @EventListener(condition = "#event.source.name() == 'SH_CSV'")
     public void handle(CsvCreatedEvent event) {
         shCsvToTableParser.parse(event.csvFilePath());
