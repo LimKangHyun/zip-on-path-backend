@@ -24,15 +24,12 @@ public class Housing extends BaseEntity {
     private Long id;
 
     @Column(name = "name", nullable = false, length = 32)
-    @NotNull
     private String name;
 
     @Column(name = "road_addr", nullable = false, length = 255)
-    @NotNull
     private String roadAddr;
 
     @Column(name = "housing_coordinate", columnDefinition = "geometry(Point, 5186)", nullable = false)
-    @NotNull
     private Point point;
 
     @ManyToOne(fetch = FetchType.LAZY)

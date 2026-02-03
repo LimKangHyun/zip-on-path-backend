@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import egovframework.domain.announce.entity.AnnounceOrg;
 import egovframework.domain.housing.app.HousingService;
 import egovframework.domain.housing.favorite.client.GeOnAddressClient;
+import egovframework.global.errorcode.CrawlingErrorCode;
 import egovframework.global.errorcode.CustomException;
 import egovframework.global.errorcode.ParserErrorCode;
 import egovframework.global.parser.dto.HousingExcelRequest;
@@ -11,6 +12,7 @@ import egovframework.global.parser.dto.RowData;
 import egovframework.global.parser.mapper.PointMapper;
 import java.io.IOException;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
@@ -18,12 +20,14 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.ss.usermodel.WorkbookFactory;
 import org.locationtech.jts.geom.Point;
 import org.springframework.stereotype.Component;
 
+@Slf4j
 @Component
 @RequiredArgsConstructor
 public abstract class AbstractExcelImportService implements CrawlFileParser{
@@ -65,13 +69,24 @@ public abstract class AbstractExcelImportService implements CrawlFileParser{
 
         List<CompletableFuture<Void>> futures = uniqueAddresses.stream()
             .map(addr -> CompletableFuture.runAsync(() -> {
-                try {
-                    JsonNode jsonNode = geOnAddressClient.callRoad(addr);
+
+                List<String> candidates = normalizeAddressCandidates(addr);
+                Point point = null;
+
+                for (String candidate : candidates) {
+                    JsonNode jsonNode = null;
+                    try {
+                        jsonNode = geOnAddressClient.callInterApi(candidate);
+                    } catch (IOException e) {
+                        throw new CustomException(CrawlingErrorCode.CRAWLING_SERVER_ERROR);
+                    }
                     JsonNode juso = jsonNode.path("result").path("jusoList").get(0);
-                    Point point = pointMapper.toPoint(juso);
-                    result.put(addr, point);
-                } catch (Exception e) {
-                    throw new CustomException(ParserErrorCode.PARSE_ADDRESS_POINT_ERROR);
+
+                    point = pointMapper.toPoint(juso);
+                    if (point != null) {
+                        result.put(addr, point);
+                        break;
+                    }
                 }
             }, executor))
             .toList();
@@ -85,6 +100,7 @@ public abstract class AbstractExcelImportService implements CrawlFileParser{
         return rowDataList.stream().map(row -> {
             Point point = addressPointMap.get(row.roadAddr());
             if (point == null) {
+                log.error("주소 좌표 변환 실패: {}", row);
                 throw new CustomException(ParserErrorCode.PARSE_ADDRESS_POINT_ERROR);
             }
 
@@ -110,5 +126,26 @@ public abstract class AbstractExcelImportService implements CrawlFileParser{
 
     protected void saveHousingsBatch(List<HousingExcelRequest> requests) {
         housingService.saveHousingsBatch(requests, getAnnounceOrg(), getBatchSize());
+    }
+
+    protected List<String> normalizeAddressCandidates(String address) {
+        if (address == null) return List.of();
+
+        String base = address
+            .split("[,(]")[0]
+            .replaceAll("\\s+", " ")
+            .trim();
+
+        List<String> candidates = new ArrayList<>();
+        candidates.add(base);
+
+        int roIdx = base.lastIndexOf("로");
+        if (roIdx != -1) {
+            String roOnly = base.substring(0, roIdx + 1).trim();
+            if (!roOnly.equals(base)) {
+                candidates.add(roOnly);
+            }
+        }
+        return candidates;
     }
 }
