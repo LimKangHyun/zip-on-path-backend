@@ -6,6 +6,7 @@ public record ReportItemResponse(
     Long reportId,
     String type,
     String announceName,
+    Long housingId,
     String housingName,
     LocalDateTime startDate,
     LocalDateTime endDate,
