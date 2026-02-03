@@ -20,7 +20,6 @@ import org.springframework.stereotype.Component;
 public class SHExcelImportServiceImpl extends AbstractExcelImportService {
 
     private static final int HEADER_ROW_INDEX = 5;
-    private static final String ANNOUNCE_TYPE = "매입 임대";
     private static final Integer PERSON_NUMBER = null;
     private static final Double COMMON_AREA = null;
     private static final Integer ROOM_COUNT = null;
