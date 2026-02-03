@@ -37,7 +37,7 @@ public class LHCsvCrawlingServiceImpl implements CsvCrawlingService{
 
     @Override
     @Async("crawlingExecutor")
-    @Scheduled(initialDelay = 0, fixedRate = 20_000)
+    @Scheduled(initialDelay = 0, fixedRate = 43_200_000)
     public void crawl() {
 
         AnnounceCrawlResponse response = crawlLastLH();
