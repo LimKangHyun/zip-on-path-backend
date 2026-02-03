@@ -4,7 +4,7 @@ import static egovframework.global.crawling.util.CrawlingSslUtil.*;
 
 import egovframework.domain.announce.dao.AnnounceRepository;
 import egovframework.global.crawling.dto.AnnounceCrawlResponse;
-import egovframework.global.crawling.event.AnnounceCsvCreatedEvent;
+import egovframework.global.crawling.event.CsvCreatedEvent;
 import egovframework.global.crawling.util.CrawlingSource;
 import egovframework.global.crawling.util.CrawlingStatus;
 import egovframework.global.crawling.util.SaveDirUtil;
@@ -47,7 +47,7 @@ public class SHCsvCrawlingServiceImpl implements CsvCrawlingService {
             Path path = writeCsv(response);
 
             eventPublisher.publishEvent(
-                new AnnounceCsvCreatedEvent(response.status(), response.source(), path)
+                new CsvCreatedEvent(response.status(), response.source(), path)
             );
         }
     }
