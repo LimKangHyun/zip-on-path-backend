@@ -61,7 +61,7 @@ public class LHCsvCrawlingServiceImpl implements CsvCrawlingService{
             if (!Files.exists(saveDir)) {
                 Files.createDirectories(saveDir);
             }
-            try (FileWriter writer = new FileWriter(csvFile.toFile(), true)) {
+            try (FileWriter writer = new FileWriter(csvFile.toFile(), false)) {
                 writer.append(response.code().toString()).append(",");
                 writer.append(response.title()).append(",");
                 writer.append(response.startDate()).append(" ").append(response.startTime())
