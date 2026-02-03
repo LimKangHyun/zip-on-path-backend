@@ -1,6 +1,5 @@
 package egovframework.domain.housingType.api;
 
-import egovframework.domain.housing.entity.Housing;
 import egovframework.domain.housingType.entity.HousingType;
 import lombok.AccessLevel;
 import lombok.Builder;

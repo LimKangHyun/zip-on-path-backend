@@ -5,6 +5,7 @@ import egovframework.domain.announce.dto.AnnounceCreateRequest;
 import egovframework.domain.announce.dto.AnnounceInfoResponse;
 import egovframework.domain.announce.dto.AnnounceUpdateRequest;
 import egovframework.domain.announce.entity.Announce;
+import egovframework.domain.announce.entity.AnnounceOrg;
 import egovframework.global.errorcode.AnnounceErrorCode;
 import egovframework.global.errorcode.CustomException;
 import java.util.Objects;
@@ -52,9 +53,10 @@ public class AnnounceService {
     public AnnounceInfoResponse createAnnounce(AnnounceCreateRequest request) {
         Announce saved = announceRepository.save(
             new Announce(
+                request.getCode(),
                 request.getName(),
                 request.getType(),
-                request.getOrganization(),
+                AnnounceOrg.valueOf(request.getOrganization()),
                 request.getStartDate(),
                 request.getEndDate()
             )

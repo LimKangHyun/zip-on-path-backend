@@ -10,7 +10,8 @@ import egovframework.domain.announce.dto.AnnounceCreateRequest;
 import egovframework.domain.announce.dto.AnnounceInfoResponse;
 import egovframework.domain.announce.dto.AnnounceUpdateRequest;
 import egovframework.domain.announce.entity.Announce;
-import java.time.LocalDate;
+import egovframework.domain.announce.entity.AnnounceOrg;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
@@ -37,11 +38,12 @@ class AnnounceServiceTest {
     void setUp() {
 
         announce1 = new Announce(
+            1234L,
             "name1",
             "type1",
-            "SH",
-            LocalDate.of(2026, 1, 26),
-            LocalDate.of(2026, 2, 5)
+            AnnounceOrg.LH,
+            LocalDateTime.of(2026, 1, 26, 0, 0),
+            LocalDateTime.of(2026, 2, 5, 0, 0)
         );
     }
 
@@ -51,11 +53,12 @@ class AnnounceServiceTest {
 
         // given
         Announce announce2 = new Announce(
+            4321L,
             "name2",
             "type2",
-            "SH",
-            LocalDate.of(2026, 1, 26),
-            LocalDate.of(2026, 2, 5)
+            AnnounceOrg.SH,
+            LocalDateTime.of(2026, 1, 26, 0, 0),
+            LocalDateTime.of(2026, 2, 5, 0, 0)
         );
 
         when(announceRepository.findAll()).thenReturn(List.of(announce1, announce2));
@@ -78,16 +81,16 @@ class AnnounceServiceTest {
 
         AnnounceUpdateRequest request = new AnnounceUpdateRequest(
             1L,
-            LocalDate.of(2026, 1, 27),
-            LocalDate.of(2026, 2, 6)
+            LocalDateTime.of(2026, 1, 27, 0, 0),
+            LocalDateTime.of(2026, 2, 6, 0, 0)
         );
 
         // when
         announceService.updateAnnounce(request);
 
         // then
-        assertEquals(LocalDate.of(2026, 1, 27), announce1.getStartDate());
-        assertEquals(LocalDate.of(2026, 2, 6), announce1.getEndDate());
+        assertEquals(LocalDateTime.of(2026, 1, 27, 0, 0), announce1.getStartDate());
+        assertEquals(LocalDateTime.of(2026, 2, 6, 0, 0), announce1.getEndDate());
     }
 
     @Test
@@ -95,11 +98,12 @@ class AnnounceServiceTest {
     void createAnnounce() {
 
         AnnounceCreateRequest request = new AnnounceCreateRequest(
+            1234L,
             "newName",
             "newType",
-            "newOrganization",
-            LocalDate.of(2026, 1, 26),
-            LocalDate.of(2026, 2, 5)
+            "LH",
+            LocalDateTime.of(2026, 1, 26, 0, 0),
+            LocalDateTime.of(2026, 2, 5, 0, 0)
         );
 
         // given
@@ -117,9 +121,9 @@ class AnnounceServiceTest {
 
         assertEquals("newName", saved.getName());
         assertEquals("newType", saved.getType());
-        assertEquals("newOrganization", saved.getOrganization());
-        assertEquals(LocalDate.of(2026, 1, 26), saved.getStartDate());
-        assertEquals(LocalDate.of(2026, 2, 5), saved.getEndDate());
+        assertEquals(AnnounceOrg.LH, saved.getOrganization());
+        assertEquals(LocalDateTime.of(2026, 1, 26, 0, 0), saved.getStartDate());
+        assertEquals(LocalDateTime.of(2026, 2, 5, 0, 0), saved.getEndDate());
     }
 
     @Test

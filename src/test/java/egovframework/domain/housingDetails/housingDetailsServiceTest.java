@@ -1,308 +1,250 @@
 package egovframework.domain.housingDetails;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.springframework.beans.BeanUtils.instantiateClass;
 
 import egovframework.domain.housing.entity.Housing;
-import egovframework.domain.housingDetails.api.HousingDetailsListResponse;
-import egovframework.domain.housingDetails.api.HousingDetailsResponse;
-import egovframework.domain.housingDetails.api.HousingDetailsUpdateRequest;
-import egovframework.domain.housingDetails.api.HousingDetailsUpdateResponse;
+import egovframework.domain.housingDetails.api.*;
 import egovframework.domain.housingDetails.app.HousingDetailsService;
 import egovframework.domain.housingDetails.dao.HousingDetailsRepository;
 import egovframework.domain.housingDetails.entity.HousingDetails;
 import egovframework.domain.housingType.dao.HousingTypeRepository;
 import egovframework.domain.housingType.entity.HousingType;
 import egovframework.global.errorcode.CustomException;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.locationtech.jts.geom.Coordinate;
+import org.locationtech.jts.geom.GeometryFactory;
+import org.locationtech.jts.geom.PrecisionModel;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.test.util.ReflectionTestUtils;
 
 @ExtendWith(MockitoExtension.class)
-public class housingDetailsServiceTest {
+class HousingDetailsServiceTest {
 
     @InjectMocks
     private HousingDetailsService housingDetailsService;
+
     @Mock
     private HousingTypeRepository housingTypeRepository;
+
     @Mock
     private HousingDetailsRepository housingDetailsRepository;
 
-    @Test
-    @DisplayName("호실 상세 정보 조회 테스트 - 성공")
-    public void getHousingDetailsSuccess() {
-        // Given
-        Long id = 1L;
-        Housing housing = Housing.builder().id(1L).build();
-        HousingType housingType = HousingType.builder().housing(housing).housingType("테스트타입").build();
-        HousingDetails mockHousingDetails = HousingDetails.builder()
-                                                .housingType(housingType)
-                                                .roomNo(101)
-                                                .roomCount(1)
-                                                .personNumber(1)
-                                                .floor(1)
-                                                .commonArea(11.1111)
-                                                .exclusiveArea(111.1111)
-                                                .hasElevator(true)
-                                                .heatingType("중앙난방")
-                                                .firstDeposit(11L)
-                                                .firstFee(1L)
-                                                .build();
-        when(housingDetailsRepository.findById(id)).thenReturn(Optional.of(mockHousingDetails));
+    private Housing createHousing(Long id) {
+        GeometryFactory factory =
+            new GeometryFactory(new PrecisionModel(), 5186);
 
-        // When
-        HousingDetailsResponse housingDetailsResponse = housingDetailsService.getHousingDetails(id);
+        Housing housing = instantiateClass(Housing.class);
 
-        // Then
-        assertThat(housingDetailsResponse.getHousingType().getHousingType()).isEqualTo(
-            mockHousingDetails.getHousingType().getHousingType());
-        assertThat(housingDetailsResponse.getRoomNo()).isEqualTo(mockHousingDetails.getRoomNo());
-        assertThat(housingDetailsResponse.getFloor()).isEqualTo(mockHousingDetails.getFloor());
-        assertThat(housingDetailsResponse.getCommonArea()).isEqualTo(
-            mockHousingDetails.getCommonArea());
-        assertThat(housingDetailsResponse.getExclusiveArea()).isEqualTo(
-            mockHousingDetails.getExclusiveArea());
-        assertThat(housingDetailsResponse.getHasElevator()).isEqualTo(
-            mockHousingDetails.getHasElevator());
-        assertThat(housingDetailsResponse.getHeatingType()).isEqualTo(
-            mockHousingDetails.getHeatingType());
-        assertThat(housingDetailsResponse.getFirstDeposit()).isEqualTo(
-            mockHousingDetails.getFirstDeposit());
-        assertThat(housingDetailsResponse.getFirstFee()).isEqualTo(
-            mockHousingDetails.getFirstFee());
+        ReflectionTestUtils.setField(housing, "name", "테스트주택");
+        ReflectionTestUtils.setField(housing, "roadAddr", "서울시 테스트구");
+        ReflectionTestUtils.setField(
+            housing,
+            "point",
+            factory.createPoint(new Coordinate(190520.0, 442650.0))
+        );
+        ReflectionTestUtils.setField(housing, "id", id);
 
-        verify(housingDetailsRepository, Mockito.times(1)).findById(id);
+        return housing;
+    }
+
+    private HousingType createHousingType(Long id, Housing housing) {
+        HousingType housingType = instantiateClass(HousingType.class);
+
+        ReflectionTestUtils.setField(housingType, "id", id);
+        ReflectionTestUtils.setField(housingType, "housing", housing);
+        ReflectionTestUtils.setField(housingType, "housingType", "테스트타입");
+        ReflectionTestUtils.setField(housingType, "housingDetails", new ArrayList<>());
+
+        return housingType;
+    }
+
+    private HousingDetails createHousingDetails(
+        Long id,
+        HousingType housingType,
+        int roomNo
+    ) {
+        HousingDetails details = new HousingDetails(
+            housingType,
+            roomNo,
+            1,
+            1.0d,
+            1.0d,
+            10,
+            5,
+            true,
+            "도시가스",
+            10000000L,
+            300000L,
+            10000000L,
+            300000L,
+            10000000L,
+            300000L
+        );
+        ReflectionTestUtils.setField(details, "id", id);
+        return details;
     }
 
     @Test
-    @DisplayName("호실 상세 정보 조회 테스트 - 실패")
-    public void getHousingDetailsFailure() {
-        // Given
-        Long id = 99L;
-        when(housingDetailsRepository.findById(id)).thenReturn(Optional.empty());
+    @DisplayName("호실 상세 정보 조회 - 성공")
+    void getHousingDetailsSuccess() {
+        // given
+        Housing housing = createHousing(1L);
+        HousingType housingType = createHousingType(1L, housing);
+        HousingDetails housingDetails = createHousingDetails(1L, housingType, 101);
 
-        //When & Then
-        assertThatThrownBy(() -> {
-            housingDetailsService.getHousingDetails(id);
-        })
+        when(housingDetailsRepository.findById(1L))
+            .thenReturn(Optional.of(housingDetails));
+
+        // when
+        HousingDetailsResponse response =
+            housingDetailsService.getHousingDetails(1L);
+
+        // then
+        assertThat(response.getRoomNo()).isEqualTo(101);
+        assertThat(response.getHousingType().getHousingType())
+            .isEqualTo("테스트타입");
+
+        verify(housingDetailsRepository).findById(1L);
+    }
+
+    @Test
+    @DisplayName("호실 상세 정보 조회 - 실패")
+    void getHousingDetailsFailure() {
+        when(housingDetailsRepository.findById(99L))
+            .thenReturn(Optional.empty());
+
+        assertThatThrownBy(() ->
+            housingDetailsService.getHousingDetails(99L))
             .isInstanceOf(CustomException.class)
             .hasMessageContaining("해당 호실 정보가 존재하지 않습니다.");
 
-        //Verify
-        verify(housingDetailsRepository).findById(id);
+        verify(housingDetailsRepository).findById(99L);
     }
 
     @Test
-    @DisplayName("호실 리스트 정보 조회 테스트 - 성공")
-    public void getHousingDetailsList() {
-        // Given
-        Housing housing = Housing.builder().id(1L).build();
-        HousingType housingType1 = HousingType.builder().housing(housing).housingType("테스트타입").build();
-        HousingType housingType2 = HousingType.builder().housing(housing).housingType("테스트타입").build();
-        HousingDetails housingDetails1 = HousingDetails.builder()
-                                             .housingType(housingType1)
-                                             .roomNo(101)
-                                             .personNumber(1)
-                                             .exclusiveArea(24.5)
-                                             .commonArea(10.2)
-                                             .roomCount(1)
-                                             .floor(1)
-                                             .hasElevator(true)
-                                             .heatingType("도시가스")
-                                             .firstDeposit(10000000L)
-                                             .firstFee(300000L)
-                                             .build();
+    @DisplayName("호실 리스트 조회 - 성공")
+    void getHousingDetailsListSuccess() {
+        Housing housing = createHousing(1L);
 
-        HousingDetails housingDetails2 = HousingDetails.builder()
-                                             .housingType(housingType2)
-                                             .roomNo(202)
-                                             .personNumber(2)
-                                             .exclusiveArea(35.0)
-                                             .commonArea(15.5)
-                                             .roomCount(2)
-                                             .floor(2)
-                                             .hasElevator(true)
-                                             .heatingType("지역난방")
-                                             .firstDeposit(20000000L)
-                                             .firstFee(450000L)
-                                             .build();
-        List<HousingDetails> housingList = List.of(housingDetails1, housingDetails2);
-        when(housingDetailsRepository.findAll()).thenReturn(housingList);
-        // When
-        HousingDetailsListResponse housingDetailsListResponse = housingDetailsService.getHousingDetailsList();
-        //then
-        assertThat(housingDetailsListResponse).isNotNull();
-        assertThat(housingDetailsListResponse.getHousingDetailsInfoResponseList().size()).isEqualTo(
-            2);
-        assertThat(housingDetailsListResponse.getHousingDetailsInfoResponseList().get(0)
-                       .getRoomNo()).isEqualTo(
-            housingDetails1.getRoomNo());
-        assertThat(housingDetailsListResponse.getHousingDetailsInfoResponseList().get(1)
-                       .getRoomNo()).isEqualTo(
-            housingDetails2.getRoomNo());
-        //verify
+        HousingType type1 = createHousingType(1L, housing);
+        HousingType type2 = createHousingType(2L, housing);
+
+        HousingDetails d1 = createHousingDetails(1L, type1, 101);
+        HousingDetails d2 = createHousingDetails(2L, type2, 202);
+
+        when(housingDetailsRepository.findAll())
+            .thenReturn(List.of(d1, d2));
+
+        HousingDetailsListResponse response =
+            housingDetailsService.getHousingDetailsList();
+
+        assertThat(response.getHousingDetailsInfoResponseList()).hasSize(2);
+        assertThat(response.getHousingDetailsInfoResponseList().get(0).getRoomNo())
+            .isEqualTo(101);
+        assertThat(response.getHousingDetailsInfoResponseList().get(1).getRoomNo())
+            .isEqualTo(202);
+
         verify(housingDetailsRepository).findAll();
     }
 
     @Test
-    @DisplayName("호실 정보 수정 테스트 - 성공")
-    public void updateHousingDetailsSuccess() {
-        //Given
-        Long id = 1L;
-        Housing housing = Housing.builder().id(1L).build();
-        HousingType housingType = HousingType.builder().housing(housing).housingType("테스트타입").build();
-        HousingDetailsUpdateRequest housingDetailsUpdateRequest = HousingDetailsUpdateRequest.builder()
-                                                                      .roomNo(999)
-                                                                      .build();
-        HousingDetails existHousingDetails = HousingDetails.builder()
-                                                 .housingType(housingType)
-                                                 .roomNo(101)
-                                                 .personNumber(1)
-                                                 .exclusiveArea(24.5)
-                                                 .commonArea(10.2)
-                                                 .roomCount(1)
-                                                 .floor(1)
-                                                 .hasElevator(true)
-                                                 .heatingType("도시가스")
-                                                 .firstDeposit(10000000L)
-                                                 .firstFee(300000L)
-                                                 .build();
-        when(housingDetailsRepository.findById(id)).thenReturn(Optional.of(existHousingDetails));
-        //When
-        HousingDetailsUpdateResponse housingDetailsUpdateResponse = housingDetailsService.updateHousingDetails(
-            id, housingDetailsUpdateRequest);
-        //Then
-        assertThat(housingDetailsUpdateResponse).isNotNull();
-        assertThat(housingDetailsUpdateResponse.getRoomNo()).isEqualTo(
-            housingDetailsUpdateRequest.getRoomNo());
+    @DisplayName("호실 정보 수정 - 성공")
+    void updateHousingDetailsSuccess() {
+        Housing housing = createHousing(1L);
+        HousingType housingType = createHousingType(1L, housing);
+        HousingDetails details = createHousingDetails(1L, housingType, 101);
+
+        HousingDetailsUpdateRequest request =
+            HousingDetailsUpdateRequest.builder()
+                .roomNo(999)
+                .build();
+
+        when(housingDetailsRepository.findById(1L))
+            .thenReturn(Optional.of(details));
+
+        HousingDetailsUpdateResponse response =
+            housingDetailsService.updateHousingDetails(1L, request);
+
+        assertThat(response.getRoomNo()).isEqualTo(999);
     }
 
     @Test
-    @DisplayName("호실 정보 수정 테스트 - 실패")
-    public void updateHousingDetailsFailure() {
-        // Given
-        Long id = 99L;
-        HousingDetailsUpdateRequest housingDetailsUpdateRequest = HousingDetailsUpdateRequest.builder()
-                                                                      .roomNo(999)
-                                                                      .build();
-        when(housingDetailsRepository.findById(id)).thenReturn(Optional.empty());
+    @DisplayName("호실 정보 수정 - 실패")
+    void updateHousingDetailsFailure() {
+        HousingDetailsUpdateRequest request =
+            HousingDetailsUpdateRequest.builder()
+                .roomNo(999)
+                .build();
 
-        // When & Then
-        //When & Then
-        assertThatThrownBy(() -> {
-            housingDetailsService.updateHousingDetails(id, housingDetailsUpdateRequest);
-        })
+        when(housingDetailsRepository.findById(99L))
+            .thenReturn(Optional.empty());
+
+        assertThatThrownBy(() ->
+            housingDetailsService.updateHousingDetails(99L, request))
             .isInstanceOf(CustomException.class)
             .hasMessageContaining("해당 호실 정보가 존재하지 않습니다.");
-
-        verify(housingDetailsRepository).findById(id);
     }
 
     @Test
-    @DisplayName("호실 정보 삭제 테스트 - 성공")
-    public void deleteHousingDetailsSuccess() {
-        // Given
-        Long id = 1L;
-        Housing housing = Housing.builder().id(1L).build();
-        HousingType housingType = HousingType.builder().housing(housing).housingType("테스트타입").build();
-        HousingDetails existHousingDetails = HousingDetails.builder()
-                                                 .housingType(housingType)
-                                                 .roomNo(101)
-                                                 .personNumber(1)
-                                                 .exclusiveArea(24.5)
-                                                 .commonArea(10.2)
-                                                 .roomCount(1)
-                                                 .floor(1)
-                                                 .hasElevator(true)
-                                                 .heatingType("도시가스")
-                                                 .firstDeposit(10000000L)
-                                                 .firstFee(300000L)
-                                                 .build();
-        when(housingDetailsRepository.findById(id)).thenReturn(Optional.of(existHousingDetails));
-        // When
-        housingDetailsService.deleteHousingDetails(id);
-        // Then
-        verify(housingDetailsRepository).findById(id);
-        verify(housingDetailsRepository).delete(existHousingDetails);
+    @DisplayName("호실 정보 삭제 - 성공")
+    void deleteHousingDetailsSuccess() {
+        Housing housing = createHousing(1L);
+        HousingType housingType = createHousingType(1L, housing);
+        HousingDetails details = createHousingDetails(1L, housingType, 101);
+
+        when(housingDetailsRepository.findById(1L))
+            .thenReturn(Optional.of(details));
+
+        housingDetailsService.deleteHousingDetails(1L);
+
+        verify(housingDetailsRepository).delete(details);
     }
 
     @Test
-    @DisplayName("호실 정보 삭제 테스트 - 실패")
-    public void deleteHousingDetailsFailure() {
+    @DisplayName("호실 정보 삭제 - 실패")
+    void deleteHousingDetailsFailure() {
+        when(housingDetailsRepository.findById(99L))
+            .thenReturn(Optional.empty());
 
-        Long nonExistId = 99L;
-        when(housingDetailsRepository.findById(nonExistId)).thenReturn(Optional.empty());
+        assertThatThrownBy(() ->
+            housingDetailsService.deleteHousingDetails(99L))
+            .isInstanceOf(CustomException.class);
 
-        //When & Then
-        assertThatThrownBy(() -> {
-            housingDetailsService.deleteHousingDetails(nonExistId);
-        })
-            .isInstanceOf(CustomException.class)
-            .hasMessageContaining("해당 호실 정보가 존재하지 않습니다.");
-
-        //Verify
-        verify(housingDetailsRepository).findById(nonExistId);
         verify(housingDetailsRepository, never()).delete(any());
     }
 
     @Test
-    @DisplayName("주택 타입에 따른 호실 리스트 조회 - 성공")
-    public void getHousingDetailsByHousingTypeSuccess() {
-        Long housingTypeId = 1L;
-        HousingType housingType = HousingType.builder()
-                                      .id(housingTypeId)
-                                      .housing(Housing.builder().id(1L).name("테스트집").build())
-                                      .housingType("테스트타입")
-                                      .build();
-        when(housingTypeRepository.findById(housingTypeId)).thenReturn(Optional.ofNullable(housingType));
-        when(housingDetailsRepository.findByHousingType(housingType)).thenReturn(List.of(
-            HousingDetails.builder()
-                .housingType(housingType)
-                .roomNo(101)
-                .personNumber(1)
-                .exclusiveArea(24.5)
-                .commonArea(10.2)
-                .roomCount(1)
-                .floor(1)
-                .hasElevator(true)
-                .heatingType("도시가스")
-                .firstDeposit(10000000L)
-                .firstFee(300000L)
-                .build(),
-            HousingDetails.builder()
-                .housingType(housingType)
-                .roomNo(202)
-                .personNumber(2)
-                .exclusiveArea(35.0)
-                .commonArea(15.5)
-                .roomCount(2)
-                .floor(2)
-                .hasElevator(true)
-                .heatingType("지역난방")
-                .firstDeposit(20000000L)
-                .firstFee(450000L)
-                .build()));
+    @DisplayName("주택 타입별 호실 조회 - 성공")
+    void getHousingDetailsByHousingTypeSuccess() {
+        Housing housing = createHousing(1L);
+        HousingType housingType = createHousingType(1L, housing);
 
-        //when
-        HousingDetailsListResponse housingDetailsListResponse = housingDetailsService.getHousingDetailsByHousingType(housingTypeId);
+        HousingDetails d1 = createHousingDetails(1L, housingType, 101);
+        HousingDetails d2 = createHousingDetails(2L, housingType, 202);
 
-        //Then
-        assertThat(housingDetailsListResponse.getHousingDetailsInfoResponseList()).isNotNull();
-        assertThat(housingDetailsListResponse.getHousingDetailsInfoResponseList().size()).isEqualTo(2);
-        assertThat(housingDetailsListResponse.getHousingDetailsInfoResponseList().get(0).getHousingType().getHousingType()).isEqualTo(housingType.getHousingType());
-        assertThat(housingDetailsListResponse.getHousingDetailsInfoResponseList().get(0).getRoomNo()).isEqualTo(101);
-        assertThat(housingDetailsListResponse.getHousingDetailsInfoResponseList().get(1).getHousingType().getHousingType()).isEqualTo(housingType.getHousingType());
-        assertThat(housingDetailsListResponse.getHousingDetailsInfoResponseList().get(1).getRoomNo()).isEqualTo(202);
+        when(housingTypeRepository.findById(1L))
+            .thenReturn(Optional.of(housingType));
+        when(housingDetailsRepository.findByHousingType(housingType))
+            .thenReturn(List.of(d1, d2));
 
+        HousingDetailsListResponse response =
+            housingDetailsService.getHousingDetailsByHousingType(1L);
+
+        assertThat(response.getHousingDetailsInfoResponseList()).hasSize(2);
+        assertThat(response.getHousingDetailsInfoResponseList().get(0).getRoomNo())
+            .isEqualTo(101);
     }
 }

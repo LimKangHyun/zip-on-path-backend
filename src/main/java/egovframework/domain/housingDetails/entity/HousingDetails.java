@@ -3,6 +3,7 @@ package egovframework.domain.housingDetails.entity;
 import egovframework.domain.housingDetails.api.HousingDetailsUpdateRequest;
 import egovframework.domain.housingType.entity.HousingType;
 import egovframework.global.entity.BaseEntity;
+import egovframework.global.parser.dto.HousingExcelRequest;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -15,7 +16,6 @@ import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import org.springframework.util.Assert;
 
 @Entity
 @Getter
@@ -26,32 +26,28 @@ public class HousingDetails extends BaseEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "housing_type_id")
-    private HousingType housingType;
-
     @Column(name = "room_no", nullable = false)
     private Integer roomNo;
 
-    @Column(name = "person_number", nullable = false)
+    @Column(name = "person_number")
     private Integer personNumber;
 
     @Column(name = "exclusive_area", nullable = false)
     private Double exclusiveArea;
 
-    @Column(name = "common_area", nullable = false)
+    @Column(name = "common_area")
     private Double commonArea;
 
-    @Column(name = "room_count", nullable = false)
+    @Column(name = "room_count")
     private Integer roomCount;
 
-    @Column(name = "floor", nullable = false)
+    @Column(name = "floor")
     private Integer floor;
 
-    @Column(name = "has_elevator", nullable = false)
+    @Column(name = "has_elevator")
     private Boolean hasElevator;
 
-    @Column(name = "heating_type", nullable = false)
+    @Column(name = "heating_type")
     private String heatingType;
 
     @Column(name = "first_deposit", nullable = false)
@@ -72,15 +68,17 @@ public class HousingDetails extends BaseEntity {
     @Column(name = "third_fee")
     private Long thirdFee;
 
-    @Builder
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "housing_type_id")
+    private HousingType housingType;
 
-    public HousingDetails(Long id, HousingType housingType, Integer roomNo, Integer personNumber,
+    @Builder
+    public HousingDetails(HousingType housingType, Integer roomNo, Integer personNumber,
         Double exclusiveArea, Double commonArea, Integer roomCount,
         Integer floor, Boolean hasElevator, String heatingType,
         Long firstDeposit, Long secondDeposit, Long thirdDeposit,
         Long firstFee, Long secondFee, Long thirdFee) {
 
-        this.id = id;
         this.housingType = housingType;
         this.roomNo = roomNo;
         this.personNumber = personNumber;
@@ -96,6 +94,31 @@ public class HousingDetails extends BaseEntity {
         this.firstFee = firstFee;
         this.secondFee = secondFee;
         this.thirdFee = thirdFee;
+    }
+
+    public static HousingDetails create(HousingExcelRequest request, HousingType housingType) {
+
+        HousingDetails housingDetails = new HousingDetails();
+
+        housingDetails.roomNo = request.roomNo();
+        housingDetails.personNumber = request.personNumber();
+        housingDetails.exclusiveArea = request.exclusiveArea();
+        housingDetails.commonArea = request.commonArea();
+        housingDetails.roomCount = request.roomCount();
+        housingDetails.floor = request.floor();
+        housingDetails.hasElevator = request.hasElevator();
+        housingDetails.heatingType = request.heatingType();
+
+        housingDetails.firstDeposit = request.firstDeposit();
+        housingDetails.firstFee = request.firstFee();
+
+        housingDetails.secondDeposit = request.secondDeposit();
+        housingDetails.secondFee = request.secondFee();
+
+        housingDetails.thirdDeposit = request.thirdDeposit();
+        housingDetails.thirdFee = request.thirdFee();
+
+        return housingDetails;
     }
 
     public HousingDetails update(HousingDetailsUpdateRequest housingDetailsPutRequest) {
@@ -135,9 +158,12 @@ public class HousingDetails extends BaseEntity {
         return this;
     }
 
-
     public HousingDetails changeHousingType(HousingType housingType) {
         this.housingType = housingType;
         return this;
+    }
+
+    public void assignHousingType(HousingType housingType) {
+        this.housingType = housingType;
     }
 }

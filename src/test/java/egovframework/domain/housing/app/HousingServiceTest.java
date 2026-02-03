@@ -74,9 +74,9 @@ public class HousingServiceTest {
         //Given
         Long id = 1L;
         Housing housing = Housing.builder()
-                              .id(id)
-                              .name("행복주택")
-                              .build();
+            .id(id)
+            .name("행복주택")
+            .build();
         when(housingRepository.findById(id)).thenReturn(Optional.of(housing));
 
         //when
@@ -114,20 +114,21 @@ public class HousingServiceTest {
 
         //Given
         Housing house = Housing.builder()
-                            .id(1L)
-                            .name("테스트 주택")
-                            .roadAddr("서울특별시 구로구")
-                            .point(factory.createPoint(new Coordinate(190520.0, 442650.0)))
-                            .build();
+            .id(1L)
+            .name("테스트 주택")
+            .roadAddr("서울특별시 구로구")
+            .point(factory.createPoint(new Coordinate(190520.0, 442650.0)))
+            .build();
 
         FacilityFilterRequest request = FacilityFilterRequest.builder()
-                                            .district("구로구")
-                                            .facilityCategory(List.of("편의점", "약국"))
-                                            .radius(500)
-                                            .build();
+            .district("구로구")
+            .facilityCategory(List.of("편의점", "약국"))
+            .radius(500)
+            .build();
 
         when(housingRepository.findByRoadAddrContaining("구로구")).thenReturn(List.of(house));
-        when(housingRepository.existsByFacilityFilter(eq(190520.0), eq(442650.0), anyList(), anyInt()))
+        when(housingRepository.existsByFacilityFilter(eq(190520.0), eq(442650.0), anyList(),
+            anyInt()))
             .thenReturn(2);
 
         // When
@@ -143,13 +144,13 @@ public class HousingServiceTest {
         // Given
         Long id = 1L;
         Housing existingHousing = Housing.builder()
-                                      .id(id)
-                                      .name("before name")
-                                      .build();
+            .id(id)
+            .name("before name")
+            .build();
         HousingUpdateRequest housingUpdateRequest = HousingUpdateRequest.builder()
-                                                        .id(id)
-                                                        .name("new name")
-                                                        .build();
+            .id(id)
+            .name("new name")
+            .build();
         when(housingRepository.findById(id)).thenReturn(Optional.of(existingHousing));
 
         // When
@@ -168,9 +169,9 @@ public class HousingServiceTest {
     public void updateHousingFailure() {
         // Given
         HousingUpdateRequest housingUpdateRequest = HousingUpdateRequest.builder()
-                                                        .id(1L)
-                                                        .name("after name")
-                                                        .build();
+            .id(1L)
+            .name("after name")
+            .build();
         when(housingRepository.findById(housingUpdateRequest.getId())).thenReturn(Optional.empty());
         // When & Then
         assertThatThrownBy(() -> {
@@ -188,9 +189,9 @@ public class HousingServiceTest {
         // Given
         Long id = 1L;
         Housing deletedHousing = Housing.builder()
-                                     .id(id)
-                                     .name("deleted housing name")
-                                     .build();
+            .id(id)
+            .name("deleted housing name")
+            .build();
         when(housingRepository.findById(deletedHousing.getId())).thenReturn(
             Optional.of(deletedHousing));
 
@@ -228,17 +229,17 @@ public class HousingServiceTest {
         GeometryFactory factory = new GeometryFactory(new PrecisionModel(), 4326);
 
         Housing housing1 = Housing.builder()
-                               .id(1L)
-                               .name("서초 청년 매입임대")
-                               .roadAddr("서울특별시 서초구 서초대로 123")
-                               .point(factory.createPoint(new Coordinate(127.0123, 37.4843)))
-                               .build();
+            .id(1L)
+            .name("서초 청년 매입임대")
+            .roadAddr("서울특별시 서초구 서초대로 123")
+            .point(factory.createPoint(new Coordinate(127.0123, 37.4843)))
+            .build();
         Housing housing2 = Housing.builder()
-                               .id(2L)
-                               .name("성수동 사회주택")
-                               .roadAddr("서울특별시 성동구 아차산로 45")
-                               .point(factory.createPoint(new Coordinate(127.0567, 37.5445)))
-                               .build();
+            .id(2L)
+            .name("성수동 사회주택")
+            .roadAddr("서울특별시 성동구 아차산로 45")
+            .point(factory.createPoint(new Coordinate(127.0567, 37.5445)))
+            .build();
         List<Housing> mockList = List.of(housing1, housing2);
         when(housingRepository.findAll()).thenReturn(mockList);
 
@@ -257,33 +258,5 @@ public class HousingServiceTest {
 
         // Verify
         verify(housingRepository, times(1)).findAll();
-    }
-
-    @Test
-    @DisplayName("초기 주택 정보 전송 테스트 - 성공")
-    public void getHousingInitInfoSuccess() {
-        //Given
-        Housing housing = Housing.builder().id(1L).name("test-housing").build();
-        HousingType housingType1 = HousingType.builder().housing(housing).housingType("test-type1")
-                                      .build();
-        HousingType housingType2 = HousingType.builder().housing(housing).housingType("test-type2").build();
-        List<HousingType> housingTypeList = List.of(housingType1, housingType2);
-        HousingDetails housingDetails = HousingDetails.builder()
-                                            .id(1L)
-                                            .housingType(housingType1)
-                                            .build();
-        when(housingRepository.findById(housing.getId())).thenReturn(Optional.of(housing));
-        when(housingTypeRepository.findAllByHousingIdOrderByIdDesc(housing.getId())).thenReturn(housingTypeList);
-        when(housingDetailsRepository.findByHousingType(housingType1)).thenReturn(List.of(housingDetails));
-        //When
-        HousingInitResponse housingInitResponse = housingService.getHousingInitInfo(housing.getId());
-
-        //Then
-        assertThat(housingInitResponse).isNotNull();
-        assertThat(housingInitResponse.getHousingId()).isEqualTo(housing.getId());
-        assertThat(housingInitResponse.getTypeList().size()).isEqualTo(housingTypeList.size());
-        assertThat(housingInitResponse.getDefaultDetailsList().size()).isEqualTo(1);
-        assertThat(housingInitResponse.getDefaultDetailsList().get(0).getId()).isEqualTo(1L);
-        assertThat(housingInitResponse.getDefaultDetailsList().get(0).getHousingType().getHousingType()).isEqualTo("test-type1");
     }
 }

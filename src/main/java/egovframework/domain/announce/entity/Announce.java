@@ -3,12 +3,11 @@ package egovframework.domain.announce.entity;
 import egovframework.domain.housing.entity.Housing;
 import egovframework.global.entity.BaseEntity;
 import jakarta.persistence.*;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-
-import java.time.LocalDate;
 
 @Entity
 @Getter
@@ -24,29 +23,39 @@ public class Announce extends BaseEntity {
 
     private String type;
 
-    private String organization;
+    @Enumerated(EnumType.STRING)
+    private AnnounceOrg organization;
 
-    private LocalDate startDate;
+    private LocalDateTime startDate;
 
-    private LocalDate endDate;
+    private LocalDateTime endDate;
 
-    @OneToMany(mappedBy = "announce", fetch = FetchType.LAZY)
+    @Column(unique = true)
+    private Long code;
+
+    @OneToMany(mappedBy = "announce", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Housing> housings = new ArrayList<>();
 
-    public Announce(String name, String type, String organization, LocalDate startDate,
-        LocalDate endDate) {
+    public Announce(Long code, String name, String type, AnnounceOrg organization, LocalDateTime startDate,
+        LocalDateTime endDate) {
         this.name = name;
         this.type = type;
         this.organization = organization;
         this.startDate = startDate;
         this.endDate = endDate;
+        this.code = code;
     }
 
-    public void changeStarDate(LocalDate startDate) {
-        this.startDate = startDate;
+    public void changeStarDate(LocalDateTime startDateTime) {
+        this.startDate = startDateTime;
     }
 
-    public void changeEndDate(LocalDate endDate) {
+    public void changeEndDate(LocalDateTime endDate) {
         this.endDate = endDate;
+    }
+
+    public static Announce create(String name, String type, AnnounceOrg organization,
+        LocalDateTime startDate, LocalDateTime endDate, Long code) {
+        return new Announce(code, name, type, organization, startDate, endDate);
     }
 }
