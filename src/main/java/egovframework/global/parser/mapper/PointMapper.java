@@ -14,12 +14,29 @@ public class PointMapper {
     private final GeometryFactory geometryFactory = new GeometryFactory();
 
     public Point toPoint(JsonNode juso) {
-        if (juso == null || juso.path("buildX").isMissingNode() || juso.path("buildY").isMissingNode()) {
+        if (juso == null) {
             throw new CustomException(ParserErrorCode.PARSE_ADDRESS_POINT_ERROR);
         }
+        JsonNode buildX = juso.path("buildX");
+        JsonNode buildY = juso.path("buildY");
 
-        double x = juso.path("buildX").asDouble();
-        double y = juso.path("buildY").asDouble();
-        return geometryFactory.createPoint(new Coordinate(x, y));
+        if (!buildX.isMissingNode() && !buildY.isMissingNode()
+            && !buildX.isNull() && !buildY.isNull()) {
+
+            return geometryFactory.createPoint(
+                new Coordinate(buildX.asDouble(), buildY.asDouble())
+            );
+        }
+        JsonNode parcelX = juso.path("parcelX");
+        JsonNode parcelY = juso.path("parcelY");
+
+        if (!parcelX.isMissingNode() && !parcelY.isMissingNode()
+            && !parcelX.isNull() && !parcelY.isNull()) {
+
+            return geometryFactory.createPoint(
+                new Coordinate(parcelX.asDouble(), parcelY.asDouble())
+            );
+        }
+        return null;
     }
 }
