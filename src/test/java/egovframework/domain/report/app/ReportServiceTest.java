@@ -12,7 +12,7 @@ import egovframework.domain.report.mapper.ReportMapper;
 import egovframework.global.errorcode.CustomException;
 import egovframework.global.errorcode.ReportErrorCode;
 
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -50,8 +50,8 @@ class ReportServiceTest {
                 "타입A",
                 "공고1",
                 "주택명1",
-                LocalDate.of(2026, 2, 15),
-                LocalDate.of(2026, 8, 15),
+                LocalDateTime.of(2026, 2, 15, 0, 0),
+                LocalDateTime.of(2026, 8, 15, 0, 0),
                 false
             );
 
@@ -61,8 +61,8 @@ class ReportServiceTest {
                 "타입B",
                 "공고2",
                 "주택명2",
-                LocalDate.of(2026, 3, 15),
-                LocalDate.of(2026, 8, 20),
+                LocalDateTime.of(2026, 3, 15, 0, 0),
+                LocalDateTime.of(2026, 8, 20, 0, 0),
                 true
             );
 
@@ -82,8 +82,8 @@ class ReportServiceTest {
 
         assertEquals("타입A", result.reportList().get(0).type());
         assertEquals("공고2", result.reportList().get(1).announceName());
-        assertEquals(LocalDate.of(2026, 2, 15), result.reportList().get(0).startDate());
-        assertEquals(LocalDate.of(2026, 8, 15), result.reportList().get(0).endDate());
+        assertEquals(LocalDateTime.of(2026, 2, 15, 0, 0), result.reportList().get(0).startDate());
+        assertEquals(LocalDateTime.of(2026, 8, 15, 0, 0), result.reportList().get(0).endDate());
         assertTrue(result.reportList().get(1).resolved());
         verify(reportRepository).findReportSummaries(pageable);
     }

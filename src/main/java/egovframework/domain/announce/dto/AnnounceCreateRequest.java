@@ -2,14 +2,16 @@ package egovframework.domain.announce.dto;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import java.time.LocalDateTime;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-
-import java.time.LocalDate;
 
 @Getter
 @NoArgsConstructor
 public class AnnounceCreateRequest {
+
+    @NotBlank
+    private Long code;
 
     @NotBlank
     private String name;
@@ -21,13 +23,14 @@ public class AnnounceCreateRequest {
     private String organization;
 
     @NotNull
-    private LocalDate startDate;
+    private LocalDateTime startDate;
 
     @NotNull
-    private LocalDate endDate;
+    private LocalDateTime endDate;
 
-    public AnnounceCreateRequest(String name, String type, String organization, LocalDate startDate,
-        LocalDate endDate) {
+    public AnnounceCreateRequest(Long code, String name, String type, String organization, LocalDateTime startDate,
+        LocalDateTime endDate) {
+        this.code = code;
         this.name = name;
         this.type = type;
         this.organization = organization;
