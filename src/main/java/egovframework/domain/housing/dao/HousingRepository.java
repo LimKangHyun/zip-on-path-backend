@@ -2,7 +2,7 @@ package egovframework.domain.housing.dao;
 
 import egovframework.domain.housing.entity.Housing;
 import java.util.List;
-import org.locationtech.jts.geom.Coordinate;
+import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -21,4 +21,8 @@ public interface HousingRepository extends JpaRepository<Housing, Long> {
               , nativeQuery = true)
     int existsByFacilityFilter(@Param("x") double x, @Param("y") double y,
         @Param("categories") List<String> categories, @Param("radius") int radius);
+
+    boolean existsByRoadAddr(String roadAddr);
+
+    Optional<Housing> findByRoadAddr(String roadAddr);
 }

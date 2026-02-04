@@ -16,6 +16,7 @@ import egovframework.domain.housing.dao.HousingRepository;
 import egovframework.domain.housing.entity.Housing;
 import egovframework.domain.housingDetails.api.HousingDetailsResponse;
 import egovframework.domain.housingDetails.dao.HousingDetailsRepository;
+import egovframework.domain.housingDetails.entity.HousingDetails;
 import egovframework.domain.housingType.api.HousingTypeSummaryResponse;
 import egovframework.domain.housingType.dao.HousingTypeRepository;
 import egovframework.domain.housingType.entity.HousingType;
@@ -146,8 +147,36 @@ public class HousingService {
 
         for (int i = 0; i < requests.size(); i++) {
             HousingExcelRequest request = requests.get(i);
-            Housing housing = create(request, announce);
-            housingRepository.save(housing);
+
+            Housing housing = housingRepository.findByRoadAddr(request.roadAddr())
+                .orElseGet(() -> {
+                    Housing h = Housing.create(request, announce); // Housing + Type + Details 생성
+                    housingRepository.save(h);
+                    return h;
+                });
+
+            // Housing이 이미 존재하면 HousingType부터 새로 만들고 HousingDetails 연결
+            boolean typeExists = housing.getHousingTypes().stream()
+                .anyMatch(ht -> ht.getHousingType().equals(request.housingType()));
+
+            HousingType housingType;
+            if (typeExists) {
+                housingType = housing.getHousingTypes().stream()
+                    .filter(ht -> ht.getHousingType().equals(request.housingType()))
+                    .findFirst()
+                    .get();
+            } else {
+                housingType = HousingType.create(request, housing);
+                housing.addType(housingType);
+            }
+
+            // HousingType 내에서도 HousingDetails 체크 후 추가
+            boolean detailsExists = housingType.getHousingDetails().stream()
+                .anyMatch(hd -> hd.getRoomNo().equals(request.roomNo())); // 필요하면 더 상세 체크
+            if (!detailsExists) {
+                HousingDetails details = HousingDetails.create(request, housingType);
+                housingType.addDetail(details);
+            }
 
             if ((i + 1) % batchSize == 0) {
                 housingRepository.flush();
@@ -155,10 +184,17 @@ public class HousingService {
                 log.debug("배치 flush 완료 - {} / {} 건", i + 1, requests.size());
             }
         }
+        housingRepository.flush();
+        entityManager.clear();
+        log.info("배치 저장 완료 - 총 {} 건", requests.size());
 
         housingRepository.flush();
         entityManager.clear();
 
         log.info("배치 저장 완료 - 총 {} 건", requests.size());
+    }
+
+    public boolean existsByRoadAddr(String roadAddr) {
+        return housingRepository.existsByRoadAddr(roadAddr);
     }
 }
