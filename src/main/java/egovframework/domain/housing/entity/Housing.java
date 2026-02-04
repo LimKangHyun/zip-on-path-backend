@@ -26,7 +26,7 @@ public class Housing extends BaseEntity {
     @Column(name = "name", nullable = false, length = 32)
     private String name;
 
-    @Column(name = "road_addr", nullable = false, length = 255)
+    @Column(name = "road_addr", nullable = false, length = 255, unique = true)
     private String roadAddr;
 
     @Column(name = "housing_coordinate", columnDefinition = "geometry(Point, 5186)", nullable = false)

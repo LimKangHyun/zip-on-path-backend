@@ -16,6 +16,7 @@ import egovframework.domain.housing.dao.HousingRepository;
 import egovframework.domain.housing.entity.Housing;
 import egovframework.domain.housingDetails.api.HousingDetailsResponse;
 import egovframework.domain.housingDetails.dao.HousingDetailsRepository;
+import egovframework.domain.housingDetails.entity.HousingDetails;
 import egovframework.domain.housingType.api.HousingTypeSummaryResponse;
 import egovframework.domain.housingType.dao.HousingTypeRepository;
 import egovframework.domain.housingType.entity.HousingType;
@@ -146,8 +147,34 @@ public class HousingService {
 
         for (int i = 0; i < requests.size(); i++) {
             HousingExcelRequest request = requests.get(i);
-            Housing housing = create(request, announce);
-            housingRepository.save(housing);
+
+            Housing housing = housingRepository.findByRoadAddr(request.roadAddr())
+                .orElseGet(() -> {
+                    Housing h = Housing.create(request, announce);
+                    housingRepository.save(h);
+                    return h;
+                });
+
+            boolean typeExists = housing.getHousingTypes().stream()
+                .anyMatch(ht -> ht.getHousingType().equals(request.housingType()));
+
+            HousingType housingType;
+            if (typeExists) {
+                housingType = housing.getHousingTypes().stream()
+                    .filter(ht -> ht.getHousingType().equals(request.housingType()))
+                    .findFirst()
+                    .get();
+            } else {
+                housingType = HousingType.create(request, housing);
+                housing.addType(housingType);
+            }
+
+            boolean detailsExists = housingType.getHousingDetails().stream()
+                .anyMatch(hd -> hd.getRoomNo().equals(request.roomNo()));
+            if (!detailsExists) {
+                HousingDetails details = HousingDetails.create(request, housingType);
+                housingType.addDetail(details);
+            }
 
             if ((i + 1) % batchSize == 0) {
                 housingRepository.flush();
@@ -155,7 +182,6 @@ public class HousingService {
                 log.debug("배치 flush 완료 - {} / {} 건", i + 1, requests.size());
             }
         }
-
         housingRepository.flush();
         entityManager.clear();
 

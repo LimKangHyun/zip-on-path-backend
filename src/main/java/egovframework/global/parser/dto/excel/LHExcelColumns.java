@@ -10,6 +10,8 @@ public class LHExcelColumns {
 
     public static final int HOUSING_NAME = 7;
 
+    public static final int HOUSING_TYPE = 7;
+
     public static final int PERSON_NUMBER = 9;
 
     public static final int EXCLUSIVE_AREA = 11;
