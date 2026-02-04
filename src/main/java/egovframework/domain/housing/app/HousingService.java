@@ -187,8 +187,4 @@ public class HousingService {
 
         log.info("배치 저장 완료 - 총 {} 건", requests.size());
     }
-
-    public boolean existsByRoadAddr(String roadAddr) {
-        return housingRepository.existsByRoadAddr(roadAddr);
-    }
 }

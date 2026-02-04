@@ -22,7 +22,5 @@ public interface HousingRepository extends JpaRepository<Housing, Long> {
     int existsByFacilityFilter(@Param("x") double x, @Param("y") double y,
         @Param("categories") List<String> categories, @Param("radius") int radius);
 
-    boolean existsByRoadAddr(String roadAddr);
-
     Optional<Housing> findByRoadAddr(String roadAddr);
 }
