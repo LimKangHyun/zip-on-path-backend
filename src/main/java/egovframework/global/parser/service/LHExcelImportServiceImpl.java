@@ -26,7 +26,6 @@ import org.springframework.stereotype.Component;
 public class LHExcelImportServiceImpl extends AbstractExcelImportService {
 
     private static final int HEADER_ROW_INDEX = 7;
-    private static final String HOUSING_TYPE = null;
     private static final String HEATING_TYPE = null;
 
     public LHExcelImportServiceImpl(GeOnAddressClient geOnAddressClient,
@@ -55,6 +54,7 @@ public class LHExcelImportServiceImpl extends AbstractExcelImportService {
 
     private RowData parseRowData(Row row, int rowIdx) {
         String housingName = getString(row.getCell(LHExcelColumns.HOUSING_NAME));
+        String housingType = getString(row.getCell(LHExcelColumns.HOUSING_TYPE));
         String roadAddr = getString(row.getCell(LHExcelColumns.ROAD_ADDRESS));
         boolean hasElevator = getBooleanFromYN(row.getCell(LHExcelColumns.HAS_ELEVATOR));
         Integer personNumber = getPersonNumber(row.getCell(LHExcelColumns.PERSON_NUMBER));
@@ -74,7 +74,7 @@ public class LHExcelImportServiceImpl extends AbstractExcelImportService {
             floor,
             hasElevator,
             HEATING_TYPE,
-            HOUSING_TYPE,
+            housingType,
             getLong(row.getCell(LHExcelColumns.FIRST_DEPOSIT)),
             getLong(row.getCell(LHExcelColumns.FIRST_FEE)),
             getLong(row.getCell(LHExcelColumns.SECOND_THIRD_DEPOSIT)),
