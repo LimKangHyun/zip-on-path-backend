@@ -1,5 +1,12 @@
 server:
-  port: 8080
+  port: 8018
+  forward-headers-strategy: native
+  servlet:
+    session:
+      cookie:
+        same-site: None
+        secure: true
+        http-only: true
 
 spring:
   main:
@@ -11,7 +18,7 @@ spring:
   jpa:
     open-in-view: false
     hibernate:
-      ddl-auto: create-drop
+      ddl-auto: none
       properties:
         hibernate:
           format_sql: true
@@ -27,3 +34,8 @@ spring:
 
   crawling:
     excel-dir: excel
+
+logging:
+  level:
+    org.hibernate.tool.schema: DEBUG
+    org.hibernate.SQL: DEBUG
