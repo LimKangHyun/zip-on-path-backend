@@ -122,17 +122,26 @@ public class HousingDetails extends BaseEntity {
     }
 
     public HousingDetails update(HousingDetailsUpdateRequest housingDetailsPutRequest) {
+        if (housingDetailsPutRequest.getFloor() != null) {
+            this.floor = housingDetailsPutRequest.getFloor();
+        }
         if (housingDetailsPutRequest.getRoomNo() != null) {
             this.roomNo = housingDetailsPutRequest.getRoomNo();
         }
         if (housingDetailsPutRequest.getPersonNumber() != null) {
             this.personNumber = housingDetailsPutRequest.getPersonNumber();
         }
+        if (housingDetailsPutRequest.getHeatingType() != null) {
+            this.heatingType = housingDetailsPutRequest.getHeatingType();
+        }
         if (housingDetailsPutRequest.getExclusiveArea() != null) {
             this.exclusiveArea = housingDetailsPutRequest.getExclusiveArea();
         }
         if (housingDetailsPutRequest.getCommonArea() != null) {
             this.commonArea = housingDetailsPutRequest.getCommonArea();
+        }
+        if (housingDetailsPutRequest.getHasElevator() != null) {
+            this.hasElevator = housingDetailsPutRequest.getHasElevator();
         }
         if (housingDetailsPutRequest.getRoomCount() != null) {
             this.roomCount = housingDetailsPutRequest.getRoomCount();

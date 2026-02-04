@@ -42,7 +42,7 @@ public class Report extends BaseEntity {
         return housing != null ? housing.getId() : null;
     }
 
-    public Report(Housing housing, String type, String reason ){
+    public Report(Housing housing, String type, boolean resolved, String reason ){
         this.housing = housing;
         this.type = type;
         this.resolved = resolved;

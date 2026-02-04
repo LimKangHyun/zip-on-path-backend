@@ -49,6 +49,7 @@ class ReportServiceTest {
                 1L,
                 "타입A",
                 "공고1",
+                1L,
                 "주택명1",
                 LocalDateTime.of(2026, 2, 15, 0, 0),
                 LocalDateTime.of(2026, 8, 15, 0, 0),
@@ -60,6 +61,7 @@ class ReportServiceTest {
                 2L,
                 "타입B",
                 "공고2",
+                2L,
                 "주택명2",
                 LocalDateTime.of(2026, 3, 15, 0, 0),
                 LocalDateTime.of(2026, 8, 20, 0, 0),
@@ -77,14 +79,14 @@ class ReportServiceTest {
             reportService.getReportList(pageable);
 
         // then
-        assertEquals(2, result.reportList().size(), "조회된 Report 개수 확인");
-        assertEquals(2, result.totalCount(), "총 Report 수 확인");
+        assertEquals(2, result.content().size(), "조회된 Report 개수 확인");
+        assertEquals(2, result.numberOfElements(), "총 Report 수 확인");
 
-        assertEquals("타입A", result.reportList().get(0).type());
-        assertEquals("공고2", result.reportList().get(1).announceName());
-        assertEquals(LocalDateTime.of(2026, 2, 15, 0, 0), result.reportList().get(0).startDate());
-        assertEquals(LocalDateTime.of(2026, 8, 15, 0, 0), result.reportList().get(0).endDate());
-        assertTrue(result.reportList().get(1).resolved());
+        assertEquals("타입A", result.content().get(0).type());
+        assertEquals("공고2", result.content().get(1).announceName());
+        assertEquals(LocalDateTime.of(2026, 2, 15, 0, 0), result.content().get(0).startDate());
+        assertEquals(LocalDateTime.of(2026, 8, 15, 0, 0), result.content().get(0).endDate());
+        assertTrue(result.content().get(1).resolved());
         verify(reportRepository).findReportSummaries(pageable);
     }
 

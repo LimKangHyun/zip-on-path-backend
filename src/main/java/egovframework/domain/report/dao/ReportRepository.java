@@ -16,14 +16,15 @@ public interface ReportRepository extends JpaRepository<Report, Long> {
             r.id,
             r.type,
             a.name,
+            h.id,
             h.name,
             a.startDate,
             a.endDate,
             r.resolved
         )
         FROM Report r
-        JOIN r.housing h
-        JOIN h.announce a
+        LEFT JOIN r.housing h
+        LEFT JOIN h.announce a
     """)
     Page<ReportItemResponse> findReportSummaries(Pageable pageable);
 
