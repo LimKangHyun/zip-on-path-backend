@@ -7,7 +7,6 @@
 .mtj.tmp/
 
 # Package / build outputs
-*.jar
 *.jar.original
 *.war
 *.ear
@@ -16,7 +15,6 @@
 *.tar.gz
 *.rar
 
-target/
 build/
 out/
 
