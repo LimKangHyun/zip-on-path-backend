@@ -14,7 +14,7 @@ public interface HousingRepository extends JpaRepository<Housing, Long> {
     List<Housing> findByRoadAddrContaining(String roadAddr);
 
     @Query(value = "select count(distinct f.facility_category) " +
-                       "from facility f " +
+                       "from team1.facility f " +
                        "where 1=1 " +
                        "and f.facility_category in (:categories) " +
                        "and ST_DWithin(f.facility_coordinate, ST_SetSRID(ST_MakePoint(:x, :y), 5186), :radius); "
