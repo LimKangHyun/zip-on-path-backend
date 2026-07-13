@@ -44,7 +44,7 @@ public class HousingController {
                    .body(housingService.getHousingInfo(id));
     }
 
-    @PostMapping("/facilityFilter")
+    @PostMapping("/facility-filter")
     public ResponseEntity<FeatureCollectionResponse> getFacilityFilterHousing(
         @RequestBody FacilityFilterRequest facilityFilterRequest) {
         return ResponseEntity

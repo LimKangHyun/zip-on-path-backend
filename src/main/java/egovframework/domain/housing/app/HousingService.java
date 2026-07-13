@@ -66,9 +66,10 @@ public class HousingService {
     @Transactional(readOnly = true)
     public HousingInfoResponse getHousingInfo(Long id) {
         Housing housing = housingRepository
-                              .findById(id)
-                              .orElseThrow(
-                                  () -> new CustomException(HousingErrorCode.HOUSING_NOT_FOUND));
+                .findWithHousingTypesById(id)
+                .orElseThrow(
+                        () -> new CustomException(HousingErrorCode.HOUSING_NOT_FOUND)
+                );
         return HousingInfoResponse.from(housing);
     }
 
