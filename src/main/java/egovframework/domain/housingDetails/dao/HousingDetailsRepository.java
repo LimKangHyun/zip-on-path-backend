@@ -4,7 +4,10 @@ import egovframework.domain.housingDetails.entity.HousingDetails;
 import egovframework.domain.housingType.entity.HousingType;
 import java.util.List;
 import java.util.Optional;
+
+import org.apache.ibatis.annotations.Param;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 @Repository
@@ -12,5 +15,13 @@ public interface HousingDetailsRepository extends JpaRepository<HousingDetails, 
 
     Optional<HousingDetails> findTopByHousingTypeOrderByIdDesc(HousingType latestType);
 
-    List<HousingDetails> findByHousingType(HousingType housingType);
+    @Query("""
+        select hd
+        from HousingDetails hd
+        join fetch hd.housingType
+        where hd.housingType = :housingType
+    """)
+    List<HousingDetails> findByHousingType(
+        @Param("housingType") HousingType housingType
+    );
 }

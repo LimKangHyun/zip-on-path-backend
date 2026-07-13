@@ -28,4 +28,14 @@ public interface HousingRepository extends JpaRepository<Housing, Long> {
         @Param("radius") int radius);
 
     Optional<Housing> findByRoadAddr(String roadAddr);
+
+    @Query("""
+        select h
+        from Housing h
+        left join fetch h.housingTypes
+        where h.id = :id
+    """)
+    Optional<Housing> findWithHousingTypesById(
+            @Param("id") Long id
+    );
 }
