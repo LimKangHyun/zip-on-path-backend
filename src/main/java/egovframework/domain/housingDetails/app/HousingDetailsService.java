@@ -54,10 +54,17 @@ public class HousingDetailsService {
             throw new CustomException(HousingDetailsErrorCode.HOUSING_NOT_FOUND);
         });
         housingDetails.update(housingDetailsUpdateRequest);
-        if(housingDetailsUpdateRequest.getHousingTypeId() != null) {
-            HousingType updateHousingType =  housingTypeRepository.findById(
-                housingDetailsUpdateRequest.getHousingTypeId()).orElseThrow(() -> new CustomException(
-                HousingTypeErrorCode.HOUSING_TYPE_NOT_FOUND));
+        if (housingDetailsUpdateRequest.getHousingTypeId() != null) {
+            HousingType updateHousingType =
+                    housingTypeRepository.findById(
+                                    housingDetailsUpdateRequest.getHousingTypeId()
+                            )
+                            .orElseThrow(() ->
+                                    new CustomException(
+                                            HousingTypeErrorCode.HOUSING_TYPE_NOT_FOUND
+                                    )
+                            );
+            housingDetails.changeHousingType(updateHousingType);
         }
         return HousingDetailsUpdateResponse.from(housingDetails);
     }
